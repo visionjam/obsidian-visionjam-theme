@@ -1,0 +1,42 @@
+/* VisionJam-Palette.css — 全局调色板 / 主题补丁
+   适用: GitHub Theme (深色), Obsidian 1.4+
+
+   2026-11-30 修订记录：
+   - 变量必须写在 body.theme-dark（0,1,1）上：
+     主题把 --text-highlight-bg / --shadow-* 定义在 .theme-dark（0,1,0）里，
+     写 body（0,0,1）会被压掉，改了等于没改。
+   - **高亮（==高亮==）保持主题原样，不要再动。**
+     试过两版：降到 0.25 更脏（"屎黄"）；改成实底金 #d4a72c + 深字虽然对比度高，
+     但观感偏"荧光笔"，用户明确表示原来的更好看。
+     结论：这个主题的半透明黄在深底上就是偏暗的橄榄色，那是它的既定风格，不是 bug。
+   - 嵌入块（LP 下）试过 opacity/filter/blend 兜底，两轮实测无可见变化，已移除。
+     若以后真觉得发灰，正确做法是给 --embed-background 一个明确底色，而不是调透明度。
+*/
+
+body.theme-dark {
+  /* ===== 1. 强调色（#7c3aed） ===== */
+  --accent-h: 262;
+  --accent-s: 83%;
+  --accent-l: 58%;
+
+  /* ===== 2. 阴影补丁 =====
+     主题把 --shadow-s / --shadow-l 设成 none，
+     手机端弹窗、下拉菜单、hover 预览完全没有投影，层级糊在一起。 */
+  --shadow-s: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-l: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* ===== 3. 编辑模式下嵌入块「顶部一窄条发暗」 =====
+   结论：不是覆盖层（z-index / isolation / mask / 背景 四种手段全部无效），
+   而是 ==高亮== 的 mix-blend-mode: lighten 在嵌入块这个独立合成层上算出了
+   上暗下亮的渐变。混合结果取决于背后是什么，所以同一段高亮在不同高度不一样。
+
+   处理：只关掉混合，颜色一个值都不动。
+   - lighten 混合算出来是 rgb(110,94,27)，普通 alpha 合成是 rgb(115,99,20)，
+     肉眼几乎一样，所以观感不变，只是那条渐变会消失。
+   - 只作用于高亮本身，不影响 callout（callout 用的是 --callout-blend-mode）。 */
+.theme-dark mark,
+.theme-dark .cm-highlight {
+  mix-blend-mode: normal !important;
+}
+

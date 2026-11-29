@@ -1,87 +1,94 @@
-/*
-Headers.css — six-level heading colors for GitHub Theme (dark)
-
-Author: VisionJam
-License: MIT
-Designed for: Obsidian 1.6+, GitHub Theme 1.1.6
-
-The colors follow GitHub Theme's dark palette:
-  green  #7ee787
-  blue   #6CB6FF
-  purple #D2A8FF
-  cyan   #67e8f9
-  gold   #fbbf24
-  pink   #f472b6
+/* Headers.css — 标题层次优化，适合日记/复盘长文
+   来源: Headers.md (提取 + GitHub Theme 配色)
+   适用: GitHub Theme (深色), Obsidian v1.6+
+   GitHub Theme 深色模式配色体系：
+     --color-green: #7ee787, --color-blue: #6CB6FF, --color-purple: #D2A8FF
+     --text-normal: #c9d1d9, --text-muted: #8b949e
 */
 
-/* ---------- Reading view ---------- */
+/* h1: 绿色 — 最突出，对应 GitHub Theme 默认标题色 */
+.cm-s-obsidian .cm-header-1,
+.markdown-preview-view h1 {
+  color: #7ee787 !important;
+  font-weight: 700;
+}
 
-.markdown-preview-view h1,
-.markdown-preview-view h2,
-.markdown-preview-view h3,
-.markdown-preview-view h4,
-.markdown-preview-view h5,
-.markdown-preview-view h6 {
+/* h2: 蓝色 */
+.cm-s-obsidian .cm-header-2,
+.markdown-preview-view h2 {
+  color: #6CB6FF !important;
   font-weight: 600;
 }
 
+/* h3: 紫色 */
+.cm-s-obsidian .cm-header-3,
+.markdown-preview-view h3 {
+  color: #D2A8FF !important;
+  font-weight: 600;
+}
+
+/* h4: 亮青色 */
+.cm-s-obsidian .cm-header-4,
+.markdown-preview-view h4 {
+  color: #67e8f9 !important;
+  font-weight: 600;
+}
+
+/* h5: 暖金色 */
+.cm-s-obsidian .cm-header-5,
+.markdown-preview-view h5 {
+  color: #fbbf24 !important;
+  font-weight: 600;
+}
+
+/* h6: 粉色 */
+.cm-s-obsidian .cm-header-6,
+.markdown-preview-view h6 {
+  color: #f472b6 !important;
+  font-weight: 600;
+}
+
+/* h1 下划线（预览模式） */
 .markdown-preview-view h1 {
-  color: #7ee787;
-  font-size: 1.7em;
-  font-weight: 700;
   padding-bottom: 6px;
   border-bottom: 1px solid #30363d;
   margin-bottom: 0.5em;
 }
 
+/* h2 浅下划线（预览模式） */
 .markdown-preview-view h2 {
-  color: #6CB6FF;
-  font-size: 1.4em;
   padding-bottom: 4px;
   border-bottom: 1px solid #21262d;
-  margin-top: 1.2em;
   margin-bottom: 0.5em;
 }
 
-.markdown-preview-view h3 {
-  color: #D2A8FF;
-  font-size: 1.2em;
-  margin-top: 1.2em;
-  margin-bottom: 0.3em;
-}
-
+/* 减小标题间距 */
+.markdown-preview-view h2,
+.markdown-preview-view h3,
 .markdown-preview-view h4 {
-  color: #67e8f9;
-  font-size: 1.05em;
   margin-top: 1.2em;
   margin-bottom: 0.3em;
 }
 
-.markdown-preview-view h5 {
-  color: #fbbf24;
-  font-size: 0.95em;
-}
+/* 标题字号 — GitHub 风格：h1 最大，逐级递减 */
+.markdown-preview-view h1 { font-size: 1.7em; }
+.markdown-preview-view h2 { font-size: 1.4em; }
+.markdown-preview-view h3 { font-size: 1.2em; }
+.markdown-preview-view h4 { font-size: 1.05em; }
+.markdown-preview-view h5 { font-size: 0.95em; }
+.markdown-preview-view h6 { font-size: 0.85em; }
 
-.markdown-preview-view h6 {
-  color: #f472b6;
-  font-size: 0.85em;
-}
+.cm-header-1 { font-size: 1.7em; }
+.cm-header-2 { font-size: 1.4em; }
+.cm-header-3 { font-size: 1.2em; }
+.cm-header-4 { font-size: 1.05em; }
+.cm-header-5 { font-size: 0.95em; }
+.cm-header-6 { font-size: 0.85em; }
 
-/* ---------- Live Preview / Source mode ---------- */
-
-.cm-s-obsidian .cm-header-1 { color: #7ee787 !important; font-size: 1.7em; font-weight: 700; }
-.cm-s-obsidian .cm-header-2 { color: #6CB6FF !important; font-size: 1.4em; font-weight: 600; }
-.cm-s-obsidian .cm-header-3 { color: #D2A8FF !important; font-size: 1.2em; font-weight: 600; }
-.cm-s-obsidian .cm-header-4 { color: #67e8f9 !important; font-size: 1.05em; font-weight: 600; }
-.cm-s-obsidian .cm-header-5 { color: #fbbf24 !important; font-size: 0.95em; font-weight: 600; }
-.cm-s-obsidian .cm-header-6 { color: #f472b6 !important; font-size: 0.85em; font-weight: 600; }
-
-/* ---------- Outline ---------- */
-
+/* 大纲中 h1 大写 */
 .outline .tree-item-inner {
   text-transform: uppercase;
 }
-
 .outline .tree-item-children .tree-item-inner {
   text-transform: none;
 }

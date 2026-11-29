@@ -1,20 +1,31 @@
 /*
-VisionJam-Homepage.css — dashboard styling for GitHub Theme (dark)
+author: VisionJam
+source: Obsidian-CSS-Snippets Collection
+description: VisionJam Vault 主页样式 — 深色主题统一背景
+适用: 在笔记 frontmatter 中添加 cssclasses: dashboard
 
-Author: VisionJam
-License: MIT
-Requires: add `cssclasses: dashboard` to the note's frontmatter
-Designed for: Obsidian 1.6+, GitHub Theme 1.1.6
-
-The dashboard examples in `examples/dashboard.md` generate the
-`.vj-banner`, `.vj-stats`, `.vj-bar-*` classes used below.
+2026-11-30 修订（只读审计后的修复）：
+  1. 内容区补 Live Preview 版本（.cm-sizer）——手机默认 Live Preview，
+     原来只写 .markdown-preview-section，手机上主页根本没有卡片底
+  2. 导航卡片选择器 [class*="internal-link"] → p > a.internal-link，
+     原来会把表格/嵌入里的所有链接都变成居中卡片（卡片套卡片）
+  3. 删除 .dashboard h1~h4 的 color —— 一直被 Headers.css 的 !important
+     覆盖，属于死代码；主页小节标题现统一走全局调色板
+  4. 删除 blockquote / tag 两段 —— 分别由 Blockquote.css、Tags.css 统一负责，
+     避免两套设计互相覆盖
+  5. .dashboard code → :not(pre) > code，代码块内不再被当成行内代码染色
+  6. 修好 Dataview 列宽均分（原来嵌套 :has 写法匹配不到任何元素，
+     三列以上表格永远按 50% 排）
+  7. .inline-title::after 改为绝对定位，不再在 contenteditable 里
+     多撑出一个行盒（避免光标掉进标题行）
+  8. 手机断点补上内容区内边距，原来 360px 屏有 118px 被留白吃掉
 */
 
-/* ===== 1. 内容区 — 纯色底衬 ===== */
+/* ===== 1. 内容区 — 纯色底衬（阅读视图） ===== */
 .dashboard .markdown-preview-section {
-  background: #1a1b2e !important;
+  background: #1a1b2e;
   border-radius: 20px;
-  padding: 2em 2.5em !important;
+  padding: 2em 2.5em;
   margin: 1.2em;
   border: 1px solid rgba(124, 58, 237, 0.12);
   box-shadow:
@@ -22,18 +33,30 @@ The dashboard examples in `examples/dashboard.md` generate the
     inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
-/* ===== 2. 笔记属性 (GitHub 简约 + 紫色标签) ===== */
+/* ===== 2. 内容区 — 纯色底衬（Live Preview / 编辑视图） =====
+   LP 里没有 .markdown-preview-section，正文在 .cm-sizer 内，
+   这里给它同样的卡片外观，保证两种视图看到的是同一个页面 */
+.dashboard .cm-sizer {
+  background: #1a1b2e;
+  border: 1px solid rgba(124, 58, 237, 0.12);
+  border-radius: 20px;
+  box-shadow:
+    0 8px 40px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  padding: 1.2em 1.5em;
+  margin: 1em auto;
+}
+
+/* ===== 3. 笔记属性 (GitHub 简约 + 紫色标签) ===== */
 .dashboard .metadata-property-key,
 .dashboard .metadata-property-label {
   color: #d2a8ff !important;
   font-weight: 600 !important;
 }
 
-/* ===== 3. 文字颜色 ===== */
-/* 不设全局覆盖，由主题和下方具体设计色处理 */
-
 /* ===== 4. 标题 ===== */
 .dashboard .inline-title {
+  position: relative;
   font-size: 3em;
   font-weight: 800;
   background: linear-gradient(135deg, #7c3aed, #06b6d4, #f59e0b, #7c3aed);
@@ -44,6 +67,7 @@ The dashboard examples in `examples/dashboard.md` generate the
   animation: vj-shimmer 6s ease infinite;
   text-align: center;
   padding: 0.4em 0 0.15em;
+  margin-bottom: 0.8em;
   letter-spacing: -0.02em;
   text-shadow: none;
 }
@@ -53,12 +77,14 @@ The dashboard examples in `examples/dashboard.md` generate the
   50% { background-position: 100% 50%; }
 }
 
+/* 绝对定位的装饰线：不参与行内布局，contenteditable 里不会多出一行 */
 .dashboard .inline-title::after {
   content: '';
-  display: block;
-  width: 100%;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   height: 3px;
-  margin: 0.5em auto 0.8em;
   background: linear-gradient(90deg, transparent, #7c3aed, #06b6d4, #f59e0b, #7c3aed, transparent);
   background-size: 200% 100%;
   animation: vj-line-flow 4s linear infinite;
@@ -71,10 +97,14 @@ The dashboard examples in `examples/dashboard.md` generate the
   100% { background-position: 200% 50%; }
 }
 
+/* 字号：阅读视图与 Live Preview 通用（颜色交给全局 Headers.css） */
+.dashboard :is(h1, .cm-header-1) { font-size: 1.9em; font-weight: 700; }
+.dashboard :is(h2, .cm-header-2) { font-size: 1.45em; font-weight: 700; }
+.dashboard :is(h3, .cm-header-3) { font-size: 1.15em; font-weight: 600; }
+.dashboard :is(h4, .cm-header-4) { font-size: 1.02em; font-weight: 600; }
+
+/* 阅读视图的下划线 + 间距（LP 的行距由 Obsidian 默认控制，不套用） */
 .dashboard h1 {
-  font-size: 1.9em;
-  font-weight: 700;
-  color: #a78bfa;
   border-bottom: 1px solid rgba(124, 58, 237, 0.2);
   padding-bottom: 0.35em;
   margin: 1.8em 0 0.8em;
@@ -82,28 +112,14 @@ The dashboard examples in `examples/dashboard.md` generate the
 }
 
 .dashboard h2 {
-  font-size: 1.45em;
-  font-weight: 700;
-  color: #818cf8;
   border-bottom: 1px solid rgba(124, 58, 237, 0.15);
   padding-bottom: 0.3em;
   margin: 1.5em 0 0.7em;
   display: inline-block;
 }
 
-.dashboard h3 {
-  font-size: 1.15em;
-  font-weight: 650;
-  color: #c4b5fd;
-  margin: 1.2em 0 0.5em;
-}
-
-.dashboard h4 {
-  font-size: 1.02em;
-  font-weight: 650;
-  color: #67e8f9;
-  margin: 1em 0 0.3em;
-}
+.dashboard h3 { margin: 1.2em 0 0.5em; }
+.dashboard h4 { margin: 1em 0 0.3em; }
 
 /* ===== 5. Dataview 表格 ===== */
 .dashboard .dataview.table-view-table > thead {
@@ -144,50 +160,85 @@ The dashboard examples in `examples/dashboard.md` generate the
 
 .dashboard .dataview.table-view-table > tbody > tr > td:first-child,
 .dashboard .dataview.table-view-table > tbody > tr > td:first-child a {
-  font-weight: 650;
+  font-weight: 600;
   color: #a78bfa !important;
   font-size: 1em;
 }
 
-.dashboard .dataview.table-view-table > tbody > tr > td:last-child {
-  /* 颜色由全局文字规则统一处理 */
+/* 3 列以上的表格：恢复标准表格，表头可见、列对齐（卡片布局只适合两列的文件列表） */
+.dashboard .dataview.table-view-table:has(> tbody > tr > :nth-child(3)) > thead {
+  display: table-header-group;
 }
 
-/* ===== 6. 索引中心 — 导航卡片 ===== */
-.dashboard [class*="internal-link"] {
-  display: block !important;
-  padding: 0.85em !important;
-  margin: 0.45em 0 !important;
-  background: rgba(124, 58, 237, 0.05) !important;
-  background-image: linear-gradient(135deg, rgba(124, 58, 237, 0.06), rgba(6, 182, 212, 0.04)) !important;
-  border: 1px solid rgba(124, 58, 237, 0.1) !important;
-  border-left: 3px solid #7c3aed !important;
-  border-radius: 14px !important;
-  text-decoration: none !important;
-  text-align: center !important;
-  font-weight: 650 !important;
-  font-size: 1em !important;
+.dashboard .dataview.table-view-table:has(> tbody > tr > :nth-child(3)) > tbody > tr {
+  display: table-row;
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  transform: none;
+}
+
+.dashboard .dataview.table-view-table:has(> tbody > tr > :nth-child(3)) > tbody > tr:hover {
+  background: rgba(124, 58, 237, 0.08);
+  transform: none;
+  box-shadow: none;
+}
+
+.dashboard .dataview.table-view-table:has(> tbody > tr > :nth-child(3)) > tbody > tr > td {
+  padding: 0.35em 0.8em;
+  border-bottom: 1px solid rgba(124, 58, 237, 0.12);
+}
+
+.dashboard .dataview.table-view-table:has(> tbody > tr > :nth-child(3)) > thead > tr > th {
+  color: #a78bfa;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.35em 0.8em;
+  border-bottom: 2px solid rgba(124, 58, 237, 0.3);
+}
+
+/* ===== 6. 索引中心 — 导航卡片 =====
+   只命中「段落直属」的内部链接（快速入口 / 索引中心里的每行一个链接）。
+   用 [class*="internal-link"] 会把表格单元格、嵌入里的链接一起变成卡片。 */
+.dashboard p > a.internal-link {
+  display: block;
+  padding: 0.85em;
+  margin: 0.45em 0;
+  background: rgba(124, 58, 237, 0.05);
+  background-image: linear-gradient(135deg, rgba(124, 58, 237, 0.06), rgba(6, 182, 212, 0.04));
+  border: 1px solid rgba(124, 58, 237, 0.1);
+  border-left: 3px solid #7c3aed;
+  border-radius: 14px;
+  text-decoration: none;
+  text-align: center;
+  font-weight: 600;
+  font-size: 1em;
   color: #ddd6fe !important;
-  letter-spacing: 0.01em !important;
-  transition: all 0.3s ease !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+  letter-spacing: 0.01em;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-.dashboard [class*="internal-link"]:hover {
-  background: rgba(124, 58, 237, 0.12) !important;
-  border-color: rgba(124, 58, 237, 0.3) !important;
-  border-left-color: #a78bfa !important;
-  border-left-width: 4px !important;
-  transform: translateX(5px) !important;
+.dashboard p > a.internal-link:hover {
+  background: rgba(124, 58, 237, 0.12);
+  border-color: rgba(124, 58, 237, 0.3);
+  border-left-color: #a78bfa;
+  border-left-width: 4px;
+  transform: translateX(5px);
   color: #e6edf3 !important;
-  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.15) !important;
+  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.15);
 }
 
-/* ===== 7. 查询块 (query block) ===== */
+/* ===== 7. 引用块 ===== */
+/* 已交给全局 Blockquote.css（同一套紫边 + 渐变底），此处不再重复定义 */
+
+/* ===== 8. 查询块 (query block) ===== */
 /* 不覆盖样式，使用主题默认渲染，与其他页面一致 */
 
-/* ===== 8. 分割线 ===== */
+/* ===== 9. 分割线 ===== */
 .dashboard hr {
+  position: relative;
   margin: 2em 0;
   border: none;
   height: 1.5px;
@@ -198,13 +249,18 @@ The dashboard examples in `examples/dashboard.md` generate the
   border-radius: 2px;
 }
 
-/* ===== 9. 引用块 ===== */
-.dashboard blockquote {
-  border-left: 3px solid #7c3aed;
-  background: rgba(124, 58, 237, 0.04);
-  padding: 0.6em 1.2em;
-  border-radius: 0 10px 10px 0;
-  color: #c4b5fd;
+/* 星号装饰：底色与内容区一致，才不会在渐变线上留一块深色方块 */
+.dashboard hr::after {
+  content: "✦";
+  display: inline-block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  color: #7c3aed;
+  padding: 0 0.6em;
+  background-color: #1a1b2e;
 }
 
 /* ===== 10. Callout ===== */
@@ -224,20 +280,7 @@ The dashboard examples in `examples/dashboard.md` generate the
 }
 
 /* ===== 11. 标签 ===== */
-.dashboard .tag {
-  font-size: 0.78em;
-  border-radius: 6px;
-  padding: 0.15em 0.7em;
-  background: rgba(124, 58, 237, 0.1);
-  color: #c4b5fd;
-  border: 1px solid rgba(124, 58, 237, 0.18);
-  transition: all 0.2s ease;
-}
-
-.dashboard .tag:hover {
-  background: rgba(124, 58, 237, 0.2);
-  color: #e0d5ff;
-}
+/* 已交给全局 Tags.css（紫色药丸），此处不再重复定义 */
 
 /* ===== 12. 代码块 ===== */
 .dashboard pre {
@@ -246,7 +289,8 @@ The dashboard examples in `examples/dashboard.md` generate the
   background: #0f0f1e !important;
 }
 
-.dashboard code {
+/* 只染色行内代码，代码块里的 <code> 交给语法高亮 */
+.dashboard :not(pre) > code {
   color: #67e8f9 !important;
   background: rgba(103, 232, 249, 0.08);
   padding: 0.15em 0.4em;
@@ -273,7 +317,7 @@ The dashboard examples in `examples/dashboard.md` generate the
   background: rgba(124, 58, 237, 0.04);
 }
 
-/* ===== 16. Callout 按类型着色 ===== */
+/* ===== 15. Callout 按类型着色 ===== */
 .dashboard .callout[data-callout="quote"] {
   border-left-color: #06b6d4 !important;
 }
@@ -330,42 +374,27 @@ The dashboard examples in `examples/dashboard.md` generate the
   color: #a78bfa !important;
 }
 
-/* ===== 19. Dataview 列宽均分 ===== */
-.dashboard .dataview.table-view-table {
-  :has(> tbody > tr > :nth-child(2)) {
-    --dv-col-count: 2;
-  }
-  :has(> tbody > tr > :nth-child(3)) {
-    --dv-col-count: 3;
-  }
-  :has(> tbody > tr > :nth-child(4)) {
-    --dv-col-count: 4;
-  }
+/* ===== 16. Dataview 列宽均分 =====
+   :has() 必须挂在表格自己身上（原来写成嵌套子规则，等于
+   「表格的后代里再找有 tbody 的元素」，永远匹配不到，
+   --dv-col-count 拿不到值 → 所有单元格固定 50%） */
+.dashboard .dataview.table-view-table:has(> tbody > tr > :nth-child(3)) {
+  --dv-col-count: 3;
+}
+
+.dashboard .dataview.table-view-table:has(> tbody > tr > :nth-child(4)) {
+  --dv-col-count: 4;
+}
+
+.dashboard .dataview.table-view-table:has(> tbody > tr > :nth-child(5)) {
+  --dv-col-count: 5;
 }
 
 .dashboard .dataview.table-view-table > tbody > tr > * {
   width: calc(100% / var(--dv-col-count, 2));
 }
 
-/* ===== 22. 分割线星号装饰 ===== */
-.dashboard hr {
-  position: relative;
-}
-
-.dashboard hr::after {
-  content: "✦";
-  display: inline-block;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 12px;
-  color: #7c3aed;
-  padding: 0 0.6em;
-  background-color: #1a1b2e;
-}
-
-/* ===== 23. 统计卡片行 (dataviewjs .vj-stats) ===== */
+/* ===== 17. 统计卡片行 (dataviewjs .vj-stats) ===== */
 .dashboard .vj-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -405,7 +434,7 @@ The dashboard examples in `examples/dashboard.md` generate the
   margin-top: 0.3em !important;
 }
 
-/* ===== 24. 欢迎横幅 (dataviewjs .vj-banner) ===== */
+/* ===== 18. 欢迎横幅 (dataviewjs .vj-banner) ===== */
 /* 温和设计：无卡片底、无高对比亮白，使用主题标准色（保护眼睛） */
 .dashboard .vj-banner {
   background: transparent !important;
@@ -419,7 +448,7 @@ The dashboard examples in `examples/dashboard.md` generate the
 
 .dashboard .vj-banner-greet {
   font-size: 1.45em !important;
-  font-weight: 650 !important;
+  font-weight: 600 !important;
   color: #c9d1d9 !important;
   line-height: 1.5 !important;
   letter-spacing: 0.01em !important;
@@ -439,7 +468,7 @@ The dashboard examples in `examples/dashboard.md` generate the
   margin: 0 !important;
 }
 
-/* ===== 25. dataviewjs 容器 (统计卡 + 图表) ===== */
+/* ===== 19. dataviewjs 容器 (统计卡 + 图表) ===== */
 .dashboard .dataviewjs {
   background: rgba(124, 58, 237, 0.04) !important;
   border: 1px solid rgba(124, 58, 237, 0.1) !important;
@@ -448,7 +477,7 @@ The dashboard examples in `examples/dashboard.md` generate the
   margin: 0.8em 0 !important;
 }
 
-/* ===== 27. dataviewjs 条形图 (.vj-bars) ===== */
+/* ===== 20. dataviewjs 条形图 (.vj-bars) ===== */
 .dashboard .vj-bars {
   display: flex;
   flex-direction: column;
@@ -495,11 +524,11 @@ The dashboard examples in `examples/dashboard.md` generate the
   width: 3em;
   flex-shrink: 0;
   font-size: 0.9em;
-  font-weight: 650;
+  font-weight: 600;
   color: #a78bfa;
 }
 
-/* ===== 26. simple-columns 双列 ===== */
+/* ===== 21. simple-columns 双列 ===== */
 .dashboard .callout[data-callout="multi-column"],
 .dashboard .callout[data-callout="column"] {
   background: transparent !important;
@@ -510,7 +539,7 @@ The dashboard examples in `examples/dashboard.md` generate the
 
 .dashboard .callout[data-callout="column"] .callout-title {
   font-size: 1em !important;
-  font-weight: 650 !important;
+  font-weight: 600 !important;
   color: #a78bfa !important;
 }
 
@@ -518,9 +547,26 @@ The dashboard examples in `examples/dashboard.md` generate the
   padding: 0 !important;
 }
 
-/* ===== 响应式 ===== */
-/* 窄屏时统计卡 2 列、近期动态双列回退单列，其余样式移动端与桌面端一致 */
+/* ===== 响应式 =====
+   手机（360–430px）上原来的 padding 2.5em + margin 1.2em 会吃掉约 1/3 屏宽，
+   这里统一收窄；统计卡 4 列 → 2 列；双列 callout 回退单列 */
 @media (max-width: 600px) {
+  .dashboard .markdown-preview-section {
+    padding: 1.1em 1em;
+    margin: 0.6em;
+    border-radius: 14px;
+  }
+
+  .dashboard .cm-sizer {
+    padding: 0.9em 0.8em;
+    margin: 0.6em auto;
+    border-radius: 14px;
+  }
+
+  .dashboard .inline-title {
+    font-size: 2.2em;
+  }
+
   .dashboard .vj-stats {
     grid-template-columns: repeat(2, 1fr) !important;
   }

@@ -1,9 +1,7 @@
 /*
-Properties.css — purple property keys for GitHub Theme (dark)
-
-Author: VisionJam
-License: MIT
-Designed for: Obsidian 1.6+, GitHub Theme 1.1.6
+author: VisionJam
+description: 笔记属性标签紫色 — GitHub 简约风格，仅着色标签文字
+启用: Obsidian 设置 → 外观 → CSS 片段 → 启用 Properties.css
 */
 
 .metadata-property-key,

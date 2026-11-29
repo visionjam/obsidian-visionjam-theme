@@ -1,8 +1,8 @@
 # Obsidian VisionJam Theme
 
-> 9 个 CSS 片段 + 示例笔记 + 11 个 Templater 模板 + GitHub Theme 副本，为 GitHub Theme 深色模式设计。
+> 10 个 CSS 片段 + 示例笔记 + 11 个 Templater 模板 + GitHub Theme 副本，为 GitHub Theme 深色模式设计。
 >
-> Nine CSS snippets, example notes, 11 Templater templates, and a bundled copy of GitHub Theme for a purple-accented Obsidian dashboard.
+> Ten CSS snippets, example notes, 11 Templater templates, and a bundled copy of GitHub Theme for a purple-accented Obsidian dashboard.
 
 ## 预览
 
@@ -14,7 +14,7 @@
 
 | 路径 | 内容 |
 | --- | --- |
-| `snippets/` | 9 个 CSS 片段：主页、索引页、标题、引用、标签、链接、属性、侧栏编号、折叠箭头 |
+| `snippets/` | 10 个 CSS 片段：主页、索引页、标题、引用、标签、链接、属性、侧栏编号、折叠箭头、调色板 |
 | `examples/` | 主页和索引页的示例笔记，含 Dataview / DataviewJS 查询 |
 | `templates/` | 11 个 Templater 模板：日记、周记、月记、季记、年记、健康、博客、随想、人物、书籍、视频 |
 | `themes/GitHub Theme/` | GitHub Theme 1.1.6 副本（MIT），方便一次下载 |
@@ -33,7 +33,7 @@
 
 ## 安装
 
-1. 把 `snippets/` 里的 9 个 `.css` 复制到你的 `.obsidian/snippets/`；
+1. 把 `snippets/` 里的 10 个 `.css` 复制到你的 `.obsidian/snippets/`；
 2. 打开 Obsidian → 设置 → 外观 → CSS 片段，逐个启用；
 3. 如果想用仓库里的主题，把 `themes/GitHub Theme/` 复制到 `.obsidian/themes/`，在 设置 → 外观 → 主题 里选择；
 4. 把 `examples/` 整个目录复制进 vault（保留目录结构，这样示例里的链接能直接打开），或者只参考 frontmatter 和查询；
@@ -71,9 +71,9 @@ cssclasses:
 
 ### 全局片段
 
-`Headers.css`、`Blockquote.css`、`Tags.css`、`Links.css`、`Properties.css`、`Sidebar-Numbering.css`、`Folding-Arrows.css` 启用后全局生效，不需要 frontmatter。
+`Headers.css`、`Blockquote.css`、`Tags.css`、`Links.css`、`Properties.css`、`Sidebar-Numbering.css`、`Folding-Arrows.css`、`VisionJam-Palette.css` 启用后全局生效，不需要 frontmatter。
 
-其中 `Sidebar-Numbering.css` 会给大纲和文件浏览器加层级编号；不想要就单独关掉它。
+其中 `Sidebar-Numbering.css` 只给**文件浏览器的文件夹**加编号（大纲面板不编号）；不想要就单独关掉它。
 
 ### 模板（Templater）
 
@@ -92,6 +92,7 @@ cssclasses:
 - 标题色在 `Headers.css` 顶部，沿用了 GitHub Theme 的六色方案；
 - 主页内容区背景是 `#1a1b2e`，边框和圆角也在 `VisionJam-Homepage.css` 里；
 - 标签、链接、引用块的颜色分别在 `Tags.css`、`Links.css`、`Blockquote.css`；
+- UI 强调色与阴影在 `VisionJam-Palette.css`（把强调色拉齐到紫 `#7c3aed`、补回主题删掉的 `--shadow-s/l`）；
 - 如果你在 Windows 上用，保留“不要 `backdrop-filter`、不要 `-webkit-font-smoothing: antialiased`”这两个取舍，字会清楚很多。
 
 ## 排错

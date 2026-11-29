@@ -1,13 +1,12 @@
-/*
-Links.css — internal and external link colors for GitHub Theme (dark)
+/* Links.css — 内外链接颜色优化
+   来源: Links.md (提取 + GitHub Theme 适配)
+   适用: GitHub Theme, Obsidian 1.4+
 
-Author: VisionJam
-License: MIT
-Designed for: Obsidian 1.6+, GitHub Theme 1.1.6
+   2026-11-30 修订:
+   - .external-link 的箭头隐藏限定在阅读视图内（原来会波及设置页/弹窗里的外链）
 */
 
-/* ---------- Internal links: reading view ---------- */
-
+/* 内部链接 — 预览模式 */
 .markdown-preview-view a.internal-link {
   color: #818cf8 !important;
   text-decoration: none;
@@ -19,27 +18,24 @@ Designed for: Obsidian 1.6+, GitHub Theme 1.1.6
   border-bottom-color: #818cf8;
 }
 
-/* ---------- Internal links: editor ---------- */
-
-.cm-s-obsidian .cm-hmd-internal-link {
+/* 内部链接 — 编辑模式（.cm-s-obsidian 在 Obsidian 1.x 的编辑器根节点上仍然存在） */
+.cm-s-obsidian span.cm-hmd-internal-link {
   color: #818cf8 !important;
 }
 
-/* ---------- Unresolved links ---------- */
-
+/* 未解析链接 — 降低透明度 */
 .markdown-preview-view .internal-link.is-unresolved {
   opacity: 0.5;
 }
 
-/* ---------- External links ---------- */
-
+/* 外部链接 — 预览模式 */
 .markdown-preview-view a.external-link {
   color: #67e8f9 !important;
   font-weight: 500;
 }
 
-/* GitHub Theme adds an arrow icon; hide it for a cleaner look. */
-.external-link {
+/* 外部链接箭头图标隐藏（GitHub Theme 自带箭头图标） */
+.markdown-preview-view .external-link {
   background-image: none;
   padding-right: 0;
 }

@@ -1,37 +1,31 @@
-/*
-Sidebar-Numbering.css — hierarchical numbering for the outline and file explorer
+/* Sidebar-Numbering.css — 文件浏览器层级编号（仅文件夹）
+   适用: GitHub Theme (深色), Obsidian v1.6+
+   原理: CSS 计数器 + counters() 自动拼接层级 scope
+   用法: 在 Obsidian 设置 → 外观 → CSS 片段中启用此文件
 
-Author: VisionJam
-License: MIT
-Designed for: Obsidian 1.6+, GitHub Theme 1.1.6
-
-How it works:
-  - Each level container resets its own counter.
-  - Each item increments the counter and prints counters(..., ".").
-  - Do not reset on the outermost container, or you get a leading "0.".
+   2026-11-30 修订:
+   - 文件浏览器只给「文件夹」编号，文件不编号
+     （手机上每个文件都带号会吃掉宽度，且序号随排序整体平移，没有参考价值）
+   - 编号与名称之间的间距改用 margin-right：
+     原来写在 content 里的 " " 会被折叠掉（.nav-*-title 是 flex 容器，
+     ::before 是匿名 flex item，行尾空白不保留），导致「4.22026-09-13」粘成一串
+   - **移除大纲面板编号**：Obsidian 的 outline 给每个 .tree-item 都渲染了自己的
+     .tree-item-children，而 CSS 计数器的作用域会延伸到「后面的兄弟节点」，
+     于是每个顶层标题都在前一项的 reset 之后重新从 1 开始 → 整列全是 1。
+     该结构下做不出稳定层级编号，且 Daily 模板标题本身已带 1./2./3. 手工编号，
+     CSS 再叠一层属重复信息，故整体去掉。
 */
 
-/* ---------- Outline ---------- */
-
-[data-type="outline"] .tree-item-children {
-  counter-reset: vj-outline;
-}
-
-[data-type="outline"] .tree-item .tree-item-self .tree-item-inner::before {
-  counter-increment: vj-outline;
-  content: counters(vj-outline, ".") " ";
-  color: #8b949e;
-}
-
-/* ---------- File explorer ---------- */
-
+/* ===== 文件浏览器编号（仅文件夹） ===== */
 .nav-files-container .nav-folder-children {
-  counter-reset: vj-files;
+  counter-reset: fc;
 }
 
-.nav-files-container .nav-folder-children .nav-file-title::before,
 .nav-files-container .nav-folder-children .nav-folder-title::before {
-  counter-increment: vj-files;
-  content: counters(vj-files, ".") " ";
+  counter-increment: fc;
+  content: counters(fc, ".");
   color: #8b949e;
+  margin-right: 0.45em;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }

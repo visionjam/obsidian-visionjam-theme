@@ -1,10 +1,6 @@
-/*
-Folding-Arrows.css — always-visible purple fold arrows for GitHub Theme (dark)
-
-Author: VisionJam
-License: MIT
-Designed for: Obsidian 1.6+, GitHub Theme 1.1.6
-*/
+/* Folding-Arrows.css — 折叠箭头增强
+   适用: GitHub Theme (深色), Obsidian v1.6+
+   效果: 紫色主题折叠箭头，始终可见，hover 高亮 */
 
 /* ===== 1. Reading View 折叠箭头 ===== */
 .collapse-icon,

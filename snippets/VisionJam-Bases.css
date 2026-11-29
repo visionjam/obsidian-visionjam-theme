@@ -1,18 +1,24 @@
-/*
-VisionJam-Bases.css — index-page styling for GitHub Theme (dark)
+/* VisionJam-Bases.css — Bases 索引页优化
+   触发: 笔记 frontmatter 添加 cssclasses: bases-index
+   适用: GitHub Theme, Obsidian 1.4+
+   效果: 统一紫色主题，优化 Dataview 表格/日历，不改背景色
+   文字色参考: --text-normal=#c9d1d9, --text-muted=#8b949e
 
-Author: VisionJam
-License: MIT
-Requires: add `cssclasses: bases-index` to the note's frontmatter
-Designed for: Obsidian 1.6+, GitHub Theme 1.1.6
-
-This styles Dataview tables and calendars, not the native `.base` files.
-The optional `.bases-health` block restores a normal table layout for
-numeric/health-style data pages.
+   2026-11-30 修订（只读审计后的修复）：
+  1. 第 3 节「Dataview 日历」原来 50 行选择器全部不存在
+     （.dataview.calendar-view / .month-year / .day / .week-day / .nav-button
+     都是臆测的类名）。Dataview 实际 DOM 是 #calendar-container > table.calendar，
+     这里按真实结构重写。
+  2. 两列表格保留卡片布局；3 列以上恢复标准表格（表头可见、列对齐）。
+     原来所有表都隐藏 thead，Daily 那种 5 列表格会变成一堆认不出列的卡片。
+  3. 去掉「最后一列 = 标签列」的假设（Daily 的最后一列是字符数），
+     标签样式改为命中单元格里的 .tag。
+  4. 标题装饰线改绝对定位，避免 contenteditable 里多撑一行。
 */
 
 /* ===== 1. 标题 — 紫色渐变 ===== */
 .bases-index .inline-title {
+  position: relative;
   font-size: 2.5em;
   font-weight: 800;
   background: linear-gradient(135deg, #7c3aed, #06b6d4);
@@ -20,21 +26,23 @@ numeric/health-style data pages.
   -webkit-text-fill-color: transparent;
   background-clip: text;
   text-align: center;
-  padding: 0.3em 0 0.1em;
+  padding: 0.3em 0 0.5em;
+  margin-bottom: 0.6em;
   letter-spacing: -0.02em;
 }
 
 .bases-index .inline-title::after {
   content: '';
-  display: block;
-  width: 100%;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   height: 2px;
-  margin: 0.5em auto 0.8em;
   background: linear-gradient(90deg, transparent, #7c3aed, #06b6d4, transparent);
   border-radius: 2px;
 }
 
-/* ===== 2. Dataview 表格 ===== */
+/* ===== 2. Dataview 表格 — 两列文件列表用卡片布局 ===== */
 .bases-index .dataview.table-view-table > thead {
   display: none;
 }
@@ -78,13 +86,8 @@ numeric/health-style data pages.
   text-decoration: underline;
 }
 
-/* 标签列 */
-.bases-index .dataview.table-view-table > tbody > tr > td:last-child {
-  color: #8b949e !important;
-  font-size: 0.85em;
-}
-
-.bases-index .dataview.table-view-table > tbody > tr > td:last-child .tag {
+/* 标签（不论在第几列） */
+.bases-index .dataview.table-view-table .tag {
   background: rgba(124, 58, 237, 0.1);
   color: #c9d1d9 !important;
   border-radius: 50px;
@@ -93,89 +96,33 @@ numeric/health-style data pages.
   border: 1px solid rgba(124, 58, 237, 0.15);
 }
 
-/* ===== 3. Dataview 日历 ===== */
-.bases-index .dataview.calendar-view .calendar {
-  background: rgba(124, 58, 237, 0.02);
-  border: 1px solid rgba(124, 58, 237, 0.08);
-  border-radius: 12px;
-  padding: 1em;
-}
-
-.bases-index .dataview.calendar-view .month-year {
-  color: #c9d1d9 !important;
-  font-weight: 700;
-  font-size: 1.2em;
-  text-align: center;
-  margin-bottom: 0.8em;
-}
-
-.bases-index .dataview.calendar-view .day {
-  color: #c9d1d9 !important;
-  border-radius: 8px;
-}
-
-.bases-index .dataview.calendar-view .day.active {
-  background: rgba(124, 58, 237, 0.12);
-  border: 1px solid rgba(124, 58, 237, 0.2);
-  color: #e6edf3 !important;
-}
-
-.bases-index .dataview.calendar-view .day.today {
-  background: rgba(6, 182, 212, 0.15);
-  border: 1px solid #06b6d4;
-}
-
-.bases-index .dataview.calendar-view .week-day {
-  color: #6e7681 !important;
-  font-weight: 500;
-}
-
-.bases-index .dataview.calendar-view .nav-button {
-  color: #a78bfa !important;
-}
-
-.bases-index .dataview.calendar-view .nav-button:hover {
-  color: #c4b5fd !important;
-}
-
-/* ===== 4. 健康统计页「最近 7 天明细」:恢复标准表格 =====
-   健康页表格是数据明细(非文件列表),需要表头+列对齐;
-   覆盖第 2 节的卡片式布局,只作用于 .bases-health 专属类 */
-.bases-index.bases-health .dataview.table-view-table > thead {
+/* ===== 2b. 3 列以上的表格 — 回到标准表格 ===== */
+.bases-index .dataview.table-view-table:has(> tbody > tr > :nth-child(3)) > thead {
   display: table-header-group;
 }
 
-.bases-index.bases-health .dataview.table-view-table > tbody > tr {
+.bases-index .dataview.table-view-table:has(> tbody > tr > :nth-child(3)) > tbody > tr {
   display: table-row;
   background: none;
   border: none;
   border-radius: 0;
   padding: 0;
   margin-bottom: 0;
+  transform: none;
 }
 
-.bases-index.bases-health .dataview.table-view-table > tbody > tr:hover {
-  background: rgba(124, 58, 237, 0.08);
+.bases-index .dataview.table-view-table:has(> tbody > tr > :nth-child(3)) > tbody > tr:hover {
+  background: rgba(124, 58, 237, 0.06);
   border: none;
   transform: none;
 }
 
-.bases-index.bases-health .dataview.table-view-table > tbody > tr > td {
+.bases-index .dataview.table-view-table:has(> tbody > tr > :nth-child(3)) > tbody > tr > td {
   padding: 0.35em 0.8em;
   border-bottom: 1px solid rgba(124, 58, 237, 0.12);
 }
 
-.bases-index.bases-health .dataview.table-view-table > tbody > tr > td:first-child a {
-  color: inherit;
-  font-weight: inherit;
-}
-
-.bases-index.bases-health .dataview.table-view-table > tbody > tr > td:last-child {
-  color: inherit;
-  font-size: inherit;
-}
-
-.bases-index.bases-health .dataview.table-view-table > thead > tr > th {
+.bases-index .dataview.table-view-table:has(> tbody > tr > :nth-child(3)) > thead > tr > th {
   color: #a78bfa;
   font-weight: 600;
   text-align: left;
@@ -183,3 +130,66 @@ numeric/health-style data pages.
   border-bottom: 2px solid rgba(124, 58, 237, 0.3);
 }
 
+/* ===== 3. Dataview 日历 =====
+   Dataview 的日历是 Svelte 组件：<div id="calendar-container"> 内一张 table.calendar。
+   没有 month-year / week-day / nav-button 这些类，星期表头是 <th>。 */
+.bases-index #calendar-container {
+  background: rgba(124, 58, 237, 0.02);
+  border: 1px solid rgba(124, 58, 237, 0.08);
+  border-radius: 12px;
+  padding: 0.9em 0.6em;
+  margin: 1em 0;
+  overflow-x: auto;
+}
+
+.bases-index #calendar-container .calendar {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.bases-index #calendar-container .calendar th {
+  color: #8b949e;
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 4px;
+  text-align: center;
+  border-bottom: 1px solid rgba(124, 58, 237, 0.12);
+}
+
+.bases-index #calendar-container .calendar td {
+  color: #c9d1d9;
+  text-align: center;
+  vertical-align: middle;
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.bases-index #calendar-container .calendar td:hover {
+  background: rgba(124, 58, 237, 0.12);
+}
+
+/* 当天 / 有笔记的日子：Dataview 用内部链接渲染，链接色压暗一档 */
+.bases-index #calendar-container .calendar td a {
+  color: #c4b5fd;
+  text-decoration: none;
+}
+
+.bases-index #calendar-container .calendar td a:hover {
+  color: #d2a8ff;
+  text-decoration: underline;
+}
+
+/* ===== 4. 健康统计页「最近 7 天明细」:恢复标准表格 =====
+   健康页表格是数据明细(非文件列表),需要表头+列对齐;
+   第 2b 节已按列数自动处理，这里只保留针对 .bases-health 的细节覆盖 */
+.bases-index.bases-health .dataview.table-view-table > tbody > tr > td:first-child a {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.bases-index.bases-health .dataview.table-view-table > tbody > tr > td {
+  padding: 0.35em 0.8em;
+  border-bottom: 1px solid rgba(124, 58, 237, 0.12);
+}

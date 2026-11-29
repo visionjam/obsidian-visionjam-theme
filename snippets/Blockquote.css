@@ -1,37 +1,45 @@
-/*
-Blockquote.css — purple gradient blockquotes for GitHub Theme (dark)
+/* Blockquote.css — 彩色渐变引用块，适合模板中的提示语
+   来源: Block quote.md (Obsidianite 风格 + GitHub Theme 适配)
+   适用: GitHub Theme, Obsidian 1.4+ (CodeMirror 6)
 
-Author: VisionJam
-License: MIT
-Designed for: Obsidian 1.6+, GitHub Theme 1.1.6
+   2026-11-30 修订:
+   - 编辑模式选择器改为 CM6 的 .cm-line.HyperMD-quote
+   - 去掉 display:inline-block（CM6 每行是一个块级 .cm-line，
+     inline-block 会让多行引用横向并排/缩进错乱）
+   - 去掉 margin-left/right（由 .cm-line 自身的内边距控制）
 */
 
-/* ---------- Reading view ---------- */
-
+/* 预览模式 — 左侧彩色边框 + 渐变背景 */
 .markdown-preview-view blockquote {
-  margin: 1em 0;
+  position: relative;
   padding: 0.8rem 1.2rem 0.8rem 1.5rem;
+  color: #d0d0e8;
+  line-height: 1.5em;
+  border-radius: 0 8px 8px 0;
+  margin: 1em 0;
   border-left: 4px solid #7c3aed;
   border-top: transparent;
-  border-right: transparent;
   border-bottom: transparent;
-  border-radius: 0 8px 8px 0;
+  border-right: transparent;
   background: linear-gradient(135deg, rgba(124, 58, 237, 0.06), rgba(6, 182, 212, 0.04));
-  color: #d0d0e8 !important;
-  line-height: 1.5;
 }
 
-/* ---------- Live Preview / Source mode (CM6) ---------- */
-
-.cm-s-obsidian .HyperMD-quote {
-  margin-left: 10px;
-  margin-right: 10px;
-  padding: 8px 10px 10px 12px;
+/* 编辑模式 (Live Preview / 源码模式) — 每行一条左竖线，行间无缝拼接 */
+.cm-line.HyperMD-quote {
   border-left: 4px solid #7c3aed;
-  border-radius: 0 5px 5px 0;
+  border-radius: 0;
+  padding-left: 12px;
+  line-height: 1.5em;
   background: linear-gradient(135deg, rgba(124, 58, 237, 0.04), rgba(6, 182, 212, 0.02));
 }
 
-.cm-s-obsidian .cm-quote {
-  color: #b0b0d0 !important;
+/* 引用首行右上圆角（CM6 里每行独立，用相邻兄弟选择器找首行） */
+.cm-line.HyperMD-quote:not(.HyperMD-quote + .HyperMD-quote) {
+  border-top-right-radius: 5px;
+}
+
+/* 编辑模式引用符号颜色 */
+.cm-quote,
+.cm-formatting-quote {
+  color: #b0b0d0;
 }

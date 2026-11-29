@@ -1,62 +1,59 @@
-/*
-Tags.css — tag pills for GitHub Theme (dark)
+/* Tags.css — 标签药丸样式 (#tag)
+   来源: Tag pills.md (提取 + GitHub Theme 适配)
+   适用: GitHub Theme, Obsidian 1.4+ (CodeMirror 6)
 
-Author: VisionJam
-License: MIT
-Designed for: Obsidian 1.6+, GitHub Theme 1.1.6
-
-Editor-mode selectors use CodeMirror 6 classes (Obsidian 1.6+).
+   2026-11-30 修订:
+   - 编辑模式选择器 .CodeMirror-line（CM5）→ .cm-line（CM6），原写法已完全失效
+   - 去掉编辑态的 display:inline-block（CM6 里改行内 token 的 display 会影响光标定位）
+   - 标签面板只给药丸「计数」，正文文字恢复正常颜色（原来整行被做成紫块）
+   - 预览态去掉 background 的 !important，留给页面级片段按需覆盖
 */
 
-/* ---------- Reading view ---------- */
-
-.tag:not(.token) {
-  display: inline-block;
-  margin: 0 2px;
-  padding: 1px 10px 3px;
-  border: none;
-  border-radius: 15px;
-  background-color: #7c3aed !important;
-  color: #ffffff !important;
-  font-size: 12px;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.tag:not(.token):hover {
-  background-color: #8b5cf6 !important;
-  color: #ffffff !important;
-}
-
-/* ---------- Live Preview / Source mode (CM6) ---------- */
-
-.cm-s-obsidian .cm-hashtag {
+/* ===== 编辑模式 — 标签药丸 ===== */
+.cm-line .cm-hashtag {
   background-color: #7c3aed;
   color: #ffffff !important;
   text-decoration: none !important;
 }
 
-.cm-s-obsidian .cm-hashtag-begin {
-  padding-left: 8px;
+.cm-line .cm-hashtag-begin {
   border-top-left-radius: 15px;
   border-bottom-left-radius: 15px;
+  padding-left: 8px;
 }
 
-.cm-s-obsidian .cm-hashtag-end {
-  padding-right: 8px;
+.cm-line .cm-hashtag-end {
   border-top-right-radius: 15px;
   border-bottom-right-radius: 15px;
+  padding-right: 8px;
 }
 
-/* ---------- Tag pane ---------- */
-
-.tag-pane-tag-count,
-.tag-pane-tag-text {
-  padding: 1px 8px;
+/* ===== 预览模式 — 标签药丸 ===== */
+.markdown-preview-view .tag:not(.token) {
   border: none;
-  border-radius: 14px;
-  background-color: #7c3aed;
   color: #ffffff !important;
+  font-size: 0.78em;
+  padding: 1px 10px 3px;
+  text-align: center;
+  text-decoration: none;
+  margin: 0 2px;
+  cursor: pointer;
+  border-radius: 15px;
+  background-color: #7c3aed;
+  display: inline-block;
+}
+
+/* ===== 标签面板 ===== */
+/* 只有计数做成小药丸；标签名保持普通文字 */
+.tag-pane-tag-count {
+  background-color: rgba(124, 58, 237, 0.18);
+  border: none;
+  color: #c4b5fd !important;
   font-size: 11px;
+  padding: 0 6px;
+  border-radius: 10px;
+}
+
+.tag-pane-tag-text {
+  color: #c9d1d9;
 }
