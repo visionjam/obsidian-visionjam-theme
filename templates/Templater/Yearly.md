@@ -1,30 +1,34 @@
 <%*
 // ===== 年份锚定:默认今年,可补写过去/任意年份(回车=今年) =====
 let an = moment();   // 锚定时刻:决定四个季度记链接与最终文件名
-const rawY = await tp.system.prompt("年份(YY,回车=今年)", an.format("YY"));
-const reY = rawY && rawY.match(/^(\d{2})$/);
+const rawY = await tp.system.prompt("年份(YYYY,回车=今年)", an.format("YYYY"));
+const reY = rawY && rawY.match(/^(\d{4})$/);
 if (reY) {
-  an = moment(`${2000 + Number(reY[1])}-01-01`, "YYYY-MM-DD");
+  an = moment(`${reY[1]}-01-01`, "YYYY-MM-DD");
 } else if (rawY) {
-  new tp.obsidian.Notice(`⚠️ 年份格式无效,已回退今年 ${an.format("YY")}`, 8000);
+  new tp.obsidian.Notice(`⚠️ 年份格式无效,已回退今年 ${an.format("YYYY")}`, 8000);
 }
 -%>
 ---
-创建日期: <% tp.file.creation_date("YYYY.MM.DD HH:mm") %>
+创建日期: <% tp.file.creation_date("YYYY-MM-DD HH:mm") %>
 年份: <% an.format("YYYY") %>
+年份起始: <% an.clone().startOf("year").format("YYYY-MM-DD") %>
 aliases:
 tags:
   - Yearly
 ---
-最后修改时间：`= dateformat(this.file.mtime, "yyyy.MM.dd HH:mm:ss")`
+最后修改时间：`= dateformat(this.file.mtime, "yyyy-MM-dd HH:mm:ss")`
 
 ---
 # 本年度季度记
 
-- [[Calendar/Journals/Quarterly/<% an.format("YY") %>.Q1|📅 Q1 季度记]]
-- [[Calendar/Journals/Quarterly/<% an.format("YY") %>.Q2|📅 Q2 季度记]]
-- [[Calendar/Journals/Quarterly/<% an.format("YY") %>.Q3|📅 Q3 季度记]]
-- [[Calendar/Journals/Quarterly/<% an.format("YY") %>.Q4|📅 Q4 季度记]]
+<%*
+const _hasQ = p => !!tp.app.vault.getAbstractFileByPath(p);
+for (let q = 1; q <= 4; q++) {
+  const _p = `Calendar/Journals/Quarterly/${an.format("YYYY")}-Q${q}.md`;
+  if (_hasQ(_p)) tR += `- [📅 Q${q} 季度记](../Quarterly/${an.format("YYYY")}-Q${q}.md)\n`;
+}
+-%>
 
 ---
 # 任务结转
@@ -88,13 +92,13 @@ tags:
 # 本年度创建的文件
 ```dataview
 TABLE file.ctime AS "创建时间"
-WHERE file.cday.year = date(now).year
+WHERE file.cday.year = date(this.年份起始).year
 SORT file.cday DESC
 ```
 # 本年度修改的文件
 ```dataview
 TABLE file.mtime AS "🕐 修改时间"
-WHERE file.mday.year = date(now).year
+WHERE file.mday.year = date(this.年份起始).year
 SORT file.mtime DESC
 ```
 
@@ -103,7 +107,7 @@ SORT file.mtime DESC
 // ⚠️ 本段在 11 个模板中各有一份完全相同的副本；改动必须 11 处同步（见 README/模板系统-设计 §3）
 // ⚠️ 坑：tp.file.path() 返回「系统绝对路径 + 扩展名」，与 vault 相对路径比较恒为不等 → 必须用 tp.file.path(true)
 const TARGET_DIR = "Calendar/Journals/Yearly";   // ← 每个模板只改这一行
-const RENAME_TO  = an.format("YY");   // ← 有日期命名规则的模板改这里（null = 沿用笔记标题）
+const RENAME_TO  = an.format("YYYY");   // ← 有日期命名规则的模板改这里（null = 沿用笔记标题）
 
 const currentPath = tp.file.path(true);   // 当前文件在 vault 内的相对路径（含 .md）
 

@@ -1,22 +1,26 @@
 <%*
 // ===== 月记锚定月份:默认本月,可补写上上月/任意月(回车=本月) =====
 let an = moment();   // 锚定时刻:决定月窗口、周回溯、最终文件名
-const rawM = await tp.system.prompt("月记月份(YY.MM,回车=本月)", an.format("YY.MM"));
-const reM = rawM && rawM.match(/^(\d{2})\.(\d{2})$/);
+const rawM = await tp.system.prompt("月记月份(YYYY-MM,回车=本月)", an.format("YYYY-MM"));
+const reM = rawM && rawM.match(/^(\d{4})-(\d{2})$/);
 if (reM) {
-  an = moment(`${2000 + Number(reM[1])}-${reM[2]}-01`, "YYYY-MM-DD");
+  an = moment(`${reM[1]}-${reM[2]}-01`, "YYYY-MM-DD");
 } else if (rawM) {
-  new tp.obsidian.Notice(`⚠️ 月份格式无效,已回退本月 ${an.format("YY.MM")}`, 8000);
+  new tp.obsidian.Notice(`⚠️ 月份格式无效,已回退本月 ${an.format("YYYY-MM")}`, 8000);
 }
 %>
 ---
-创建日期: <% tp.file.creation_date("YYYY.MM.DD HH:mm") %>
-月份: <% an.format("YYYY.MM") %>
+创建日期: <% tp.file.creation_date("YYYY-MM-DD HH:mm") %>
+月份: <% an.format("YYYY-MM") %>
+月份起始: <% an.clone().startOf("month").format("YYYY-MM-DD") %>
 tags:
   - Monthly
 ---
-最后修改时间：`= dateformat(this.file.mtime, "yyyy.MM.dd HH:mm:ss")`
-本年对应年记：[[Calendar/Journals/Yearly/<% an.format("YY") %>|📅 本年年记]]
+最后修改时间：`= dateformat(this.file.mtime, "yyyy-MM-dd HH:mm:ss")`
+<%*
+const _yPath = `Calendar/Journals/Yearly/${an.format("YYYY")}.md`;
+if (tp.app.vault.getAbstractFileByPath(_yPath)) tR += `本年对应年记：[📅 本年年记](../Yearly/${an.format("YYYY")}.md)\n`;
+-%>
 
 ---
 # 本月周记
@@ -27,10 +31,10 @@ const monthStart = an.clone().startOf("month");
 const monthEnd = an.clone().endOf("month");
 const cur = monthStart.clone().startOf("isoWeek");
 while (cur.isSameOrBefore(monthEnd)) {
-  const gg = cur.format("GG");
+  const gg = cur.format("GGGG");
   const ww = cur.format("WW");
-  const range = `${cur.format("MM.DD")}-${cur.clone().add(6, "day").format("MM.DD")}`;
-  tR += `- [[Calendar/Journals/Weekly/${gg}.W${ww}|📅 ${range} W${ww}]]\n`;
+  const range = `${cur.format("YYYY-MM-DD")} – ${cur.clone().add(6, "day").format("YYYY-MM-DD")}`;
+  tR += `- [📅 ${range} W${ww}](../Weekly/${gg}-W${ww}.md)\n`;
   cur.add(7, "day");
 }
 %>
@@ -80,11 +84,11 @@ while (cur.isSameOrBefore(monthEnd)) {
 ## 营养月报
 
 ```dataviewjs
-// 月报窗口锚定本笔记标题 YY.MM(如 26.09):过期月记重开仍显示该月数据;标题不匹配时回退当前月
-const mt = dv.current().file.name.match(/^(\d{2})\.(\d{2})$/);
+// 月报窗口锚定本笔记标题 YYYY-MM(如 2026-09):过期月记重开仍显示该月数据;标题不匹配时回退当前月
+const mt = dv.current().file.name.match(/^(\d{4})-(\d{2})$/);
 let mStart = dv.luxon.DateTime.now().startOf("month");
 if (mt) {
-  const a = dv.luxon.DateTime.fromObject({ year: 2000 + Number(mt[1]), month: Number(mt[2]) });
+  const a = dv.luxon.DateTime.fromObject({ year: Number(mt[1]), month: Number(mt[2]) });
   if (a.isValid) mStart = a;
 }
 const mEnd = mStart.endOf("month");
@@ -96,7 +100,7 @@ const rec = dv.pages('"Calendar/Health"')
   .sort(p => String(p["日期"]), "asc");
 const n = rec.length;
 if (n === 0) {
-  dv.paragraph("本月暂无健康数据。录入见 [[Calendar/Health/Config|🎯 目标]] 页说明。");
+  dv.paragraph("本月暂无健康数据。录入见 [🎯 目标](../../Health/Config.md) 页说明。");
 } else {
   let kcalSum = 0;
   rec.forEach(p => { kcalSum += Number(p["热量"]); });
@@ -113,7 +117,7 @@ if (n === 0) {
     ` ｜ **平均体重**: ${wAvg} kg` +
     (wDelta !== "—" ? `(月内净变 ${wDelta} kg)` : "") +
     ` ｜ **蛋白质达标**: ${protHit}/${n} 天` +
-    ` ｜ 📊 详见 [[Bases/Health]]`
+    ` ｜ 📊 详见 [Bases/Health](../../Bases/Health.md)`
   );
 }
 ```
@@ -143,15 +147,15 @@ if (n === 0) {
 # 本月创建的文件
 ```dataview
 TABLE file.ctime AS "创建时间"
-WHERE file.cday.month = date(now).month
-  AND file.cday.year = date(now).year
+WHERE file.cday.month = date(this.月份起始).month
+  AND file.cday.year = date(this.月份起始).year
 SORT file.cday DESC
 ```
 # 本月修改的文件
 ```dataview
 TABLE file.mtime AS "🕐 修改时间"
-WHERE file.mday.month = date(now).month
-  AND file.mday.year = date(now).year
+WHERE file.mday.month = date(this.月份起始).month
+  AND file.mday.year = date(this.月份起始).year
 SORT file.mtime DESC
 ```
 <%*
@@ -159,7 +163,7 @@ SORT file.mtime DESC
 // ⚠️ 本段在 11 个模板中各有一份完全相同的副本；改动必须 11 处同步（见 README/模板系统-设计 §3）
 // ⚠️ 坑：tp.file.path() 返回「系统绝对路径 + 扩展名」，与 vault 相对路径比较恒为不等 → 必须用 tp.file.path(true)
 const TARGET_DIR = "Calendar/Journals/Monthly";   // ← 每个模板只改这一行
-const RENAME_TO  = an.format("YY.MM");   // ← 有日期命名规则的模板改这里（null = 沿用笔记标题）
+const RENAME_TO  = an.format("YYYY-MM");   // ← 有日期命名规则的模板改这里（null = 沿用笔记标题）
 
 const currentPath = tp.file.path(true);   // 当前文件在 vault 内的相对路径（含 .md）
 

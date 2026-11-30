@@ -10,7 +10,8 @@ if (re) {
 } else {
   new tp.obsidian.Notice(`⚠️ 日期格式无效,已回退今天 ${iso}`, 8000);
 }
-const fileDate = `${iso.slice(2,4)}.${iso.slice(5,7)}.${iso.slice(8,10)}`; // 文件名用 YY.MM.DD(与日记一致)
+const fileDate = iso; // 文件名用 ISO（YYYY-MM-DD）
+const displayDate = iso; // 标题/链接文本用 ISO
 -%>
 ---
 tags: [Health/Data]
@@ -21,8 +22,14 @@ tags: [Health/Data]
 碳水: 
 体重: 
 ---
-最后修改时间：`= dateformat(this.file.mtime, "yyyy.MM.dd HH:mm:ss")`
-# 🥗 健康数据 <% fileDate %>
+最后修改时间：`= dateformat(this.file.mtime, "yyyy-MM-dd HH:mm:ss")`
+<%*
+// 当日日记：不管日记在不在都输出——红链就是补录入口，点一下就能建
+// 放在正文开头，与 Daily 模板头部的「当日健康记录」一一对应（格式统一：emoji + 名词 + 日期）
+tR += `当日日记：[📅 日记 ${fileDate}](../Journals/Daily/${fileDate}.md)\n`;
+-%>
+
+# 🥗 健康数据 <% displayDate %>
 ## 早餐
 
 热量 
@@ -45,8 +52,6 @@ tags: [Health/Data]
 碳水 
 
 数据来源:AI 估算,未经食物库核对(热量/蛋白质/碳水/脂肪 = 当日总摄入;体重 = 晨起空腹称重,可选)
-
-相关日记: [[Calendar/Journals/Daily/<% fileDate %>]]
 
 <%*
 // ===== 落位：把新笔记移到目标目录，并按规则改名 =====

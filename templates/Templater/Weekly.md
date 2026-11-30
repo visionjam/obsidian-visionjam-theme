@@ -1,21 +1,25 @@
 <%*
 // ===== 周记锚定周:默认本周,可补写上周/任意周(回车=本周) =====
 let an = moment();   // 锚定时刻:决定周窗口、每日回溯列表、最终文件名
-const rawW = await tp.system.prompt("周记周次(GG.WWW,回车=本周)", an.format("GG.WWW"));
-const reW = rawW && rawW.match(/^(\d{2})\.W(\d{1,2})$/);
+const rawW = await tp.system.prompt("周记周次(YYYY-Www,回车=本周)", an.format("GGGG-WW"));
+const reW = rawW && rawW.match(/^(\d{4})-W(\d{1,2})$/);
 if (reW) {
-  an = moment().isoWeekYear(2000 + Number(reW[1])).isoWeek(Number(reW[2]));
+  an = moment().isoWeekYear(Number(reW[1])).isoWeek(Number(reW[2]));
 } else if (rawW) {
-  new tp.obsidian.Notice(`⚠️ 周次格式无效,已回退本周 ${an.format("GG.WWW")}`, 8000);
+  new tp.obsidian.Notice(`⚠️ 周次格式无效,已回退本周 ${an.format("GGGG-WW")}`, 8000);
 }
 -%>
 ---
-创建日期: <% tp.file.creation_date("YYYY.MM.DD HH:mm") %>
+创建日期: <% tp.file.creation_date("YYYY-MM-DD HH:mm") %>
+周起始: <% an.clone().startOf("isoWeek").format("YYYY-MM-DD") %>
 tags:
   - Weekly
 ---
-最后修改时间：`= dateformat(this.file.mtime, "yyyy.MM.dd HH:mm:ss")`
-本月对应月记：[[Calendar/Journals/Monthly/<% an.clone().startOf("isoWeek").format("YY") %>.<% an.clone().startOf("isoWeek").format("MM") %>|📅 本月月记]]
+最后修改时间：`= dateformat(this.file.mtime, "yyyy-MM-dd HH:mm:ss")`
+<%*
+const _mPath = `Calendar/Journals/Monthly/${an.clone().startOf("isoWeek").format("YYYY")}-${an.clone().startOf("isoWeek").format("MM")}.md`;
+if (tp.app.vault.getAbstractFileByPath(_mPath)) tR += `本月对应月记：[📅 本月月记](../Monthly/${an.clone().startOf("isoWeek").format("YYYY")}-${an.clone().startOf("isoWeek").format("MM")}.md)\n`;
+-%>
 
 ---
 # 本周每日
@@ -26,7 +30,7 @@ const mon = an.clone().startOf("isoWeek");
 const dayNames = ["一", "二", "三", "四", "五", "六", "日"];
 for (let i = 0; i < 7; i++) {
   const d = mon.clone().add(i, "day");
-  tR += `- [[Calendar/Journals/Daily/${d.format("YY.MM.DD")}|📅 ${d.format("MM.DD")} 周${dayNames[i]}]]\n`;
+  tR += `- [📅 ${d.format("YYYY-MM-DD")} 周${dayNames[i]}](../Daily/${d.format("YYYY-MM-DD")}.md)\n`;
 }
 %>
 ---
@@ -70,12 +74,12 @@ for (let i = 0; i < 7; i++) {
 ## 营养周报
 
 ```dataviewjs
-// 周报窗口锚定本笔记标题 GG.WWW(如 26.W37):过期周记重开仍显示该周数据;标题不匹配时回退当前周
+// 周报窗口锚定本笔记标题 YYYY-Www(如 2026-W37):过期周记重开仍显示该周数据;标题不匹配时回退当前周
 const name = dv.current().file.name;
-const mt = name && name.match(/^(\d{2})\.W(\d{1,2})$/);
+const mt = name && name.match(/^(\d{4})-W(\d{1,2})$/);
 let mon = dv.luxon.DateTime.now().minus({ days: dv.luxon.DateTime.now().weekday - 1 }); // 显式 ISO 周一,不依赖 locale 周起始设置
 if (mt) {
-  const a = dv.luxon.DateTime.fromObject({ weekYear: 2000 + Number(mt[1]), weekNumber: Number(mt[2]), weekday: 1 });
+  const a = dv.luxon.DateTime.fromObject({ weekYear: Number(mt[1]), weekNumber: Number(mt[2]), weekday: 1 });
   if (a.isValid) mon = a;
 }
 const sun = mon.plus({ days: 6 });
@@ -86,7 +90,7 @@ const rec = dv.pages('"Calendar/Health"')
   .where(p => { const k = String(p["日期"]).slice(0, 10); return p["热量"] && k >= f(mon) && k <= f(sun); });
 const n = rec.length;
 if (n === 0) {
-  dv.paragraph("本周暂无健康数据。录入见 [[Calendar/Health/Config|🎯 目标]] 页说明。");
+  dv.paragraph("本周暂无健康数据。录入见 [🎯 目标](../../Health/Config.md) 页说明。");
 } else {
   let kcalSum = 0;
   rec.forEach(p => { kcalSum += Number(p["热量"]); });
@@ -101,7 +105,7 @@ if (n === 0) {
     `**平均摄入**: ${kcalAvg} kcal(目标 ${kcalT},±10% 内 ${kcalHit}/${n} 天)` +
     ` ｜ **平均体重**: ${wAvg} kg` +
     ` ｜ **蛋白质达标**: ${protHit}/${n} 天` +
-    ` ｜ 📊 详见 [[Bases/Health]]`
+    ` ｜ 📊 详见 [Bases/Health](../../Bases/Health.md)`
   );
 }
 ```
@@ -130,15 +134,15 @@ if (n === 0) {
 # 本周创建的文件
 ```dataview
 TABLE file.ctime AS "创建时间"
-WHERE file.cday.weekyear = date(now).weekyear
-  AND file.cday.week = date(now).week
+WHERE file.cday.weekyear = date(this.周起始).weekyear
+  AND file.cday.week = date(this.周起始).week
 SORT file.cday DESC
 ```
 # 本周修改的文件
 ```dataview
 TABLE file.mtime AS "修改时间"
-WHERE file.mday.weekyear = date(now).weekyear
-  AND file.mday.week = date(now).week
+WHERE file.mday.weekyear = date(this.周起始).weekyear
+  AND file.mday.week = date(this.周起始).week
 SORT file.mday DESC
 ```
 
@@ -147,7 +151,7 @@ SORT file.mday DESC
 // ⚠️ 本段在 11 个模板中各有一份完全相同的副本；改动必须 11 处同步（见 README/模板系统-设计 §3）
 // ⚠️ 坑：tp.file.path() 返回「系统绝对路径 + 扩展名」，与 vault 相对路径比较恒为不等 → 必须用 tp.file.path(true)
 const TARGET_DIR = "Calendar/Journals/Weekly";   // ← 每个模板只改这一行
-const RENAME_TO  = an.format("GG") + ".W" + an.format("WW");   // ← 有日期命名规则的模板改这里（null = 沿用笔记标题）
+const RENAME_TO  = an.format("GGGG") + "-W" + an.format("WW");   // ← 有日期命名规则的模板改这里（null = 沿用笔记标题）
 
 const currentPath = tp.file.path(true);   // 当前文件在 vault 内的相对路径（含 .md）
 

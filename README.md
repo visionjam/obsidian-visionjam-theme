@@ -17,15 +17,15 @@
 | `snippets/` | 10 个 CSS 片段：主页、索引页、标题、引用、标签、链接、属性、侧栏编号、折叠箭头、调色板 |
 | `examples/` | 主页和索引页的示例笔记，含 Dataview / DataviewJS 查询 |
 | `templates/` | 11 个 Templater 模板：日记、周记、月记、季记、年记、健康、博客、随想、人物、书籍、视频 |
-| `themes/GitHub Theme/` | GitHub Theme 1.1.6 副本（MIT），方便一次下载 |
+| `themes/GitHub Theme/` | GitHub Theme 1.1.7 副本（MIT），方便一次下载 |
 | `screenshots/` | 截图位 |
 | `LICENSE` | 本仓库原创代码的 MIT 许可证 |
 | `NOTICE.md` | 第三方致谢与来源说明 |
 
 ## 要求
 
-- Obsidian 1.6 或更高版本；
-- GitHub Theme 1.1.6（可选，仓库里带了一份）；
+- Obsidian 1.6 或更高版本（只用 CSS 片段的话）；
+- GitHub Theme 1.1.7（可选，仓库里带了一份；这个版本要求 Obsidian 1.13 或更高）；
 - Templater（使用 `templates/` 里的模板需要）；
 - Dataview（主页示例和模板里的查询需要，且要在设置里启用 DataviewJS）；
 - Simple Columns（可选，多栏 callout 需要）；

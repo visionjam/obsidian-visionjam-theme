@@ -4,12 +4,12 @@
 
 | 模板 | 落到 | 命名 |
 | --- | --- | --- |
-| `Daily.md` | `Calendar/Journals/Daily/` | `YY.MM.DD` |
-| `Weekly.md` | `Calendar/Journals/Weekly/` | `YY.Www` |
-| `Monthly.md` | `Calendar/Journals/Monthly/` | `YY.MM` |
-| `Quarterly.md` | `Calendar/Journals/Quarterly/` | `YY.Qn` |
-| `Yearly.md` | `Calendar/Journals/Yearly/` | `YY` |
-| `Health.md` | `Calendar/Health/` | `YY.MM.DD` |
+| `Daily.md` | `Calendar/Journals/Daily/` | `YYYY-MM-DD` |
+| `Weekly.md` | `Calendar/Journals/Weekly/` | `GGGG-Www`（如 `2026-W48`） |
+| `Monthly.md` | `Calendar/Journals/Monthly/` | `YYYY-MM` |
+| `Quarterly.md` | `Calendar/Journals/Quarterly/` | `YYYY-Qn` |
+| `Yearly.md` | `Calendar/Journals/Yearly/` | `YYYY` |
+| `Health.md` | `Calendar/Health/` | `YYYY-MM-DD` |
 | `Blogs.md` | `Calendar/Blogs/` | 标题 |
 | `Fleetings.md` | `Calendar/Fleetings/` | 标题 |
 | `Peoples.md` | `Peoples/` | 标题 |
@@ -17,6 +17,8 @@
 | `Videos.md` | `Calendar/Videos/` | 标题 |
 
 `Daily` / `Weekly` / `Monthly` / `Quarterly` / `Yearly` / `Health` 都支持**补录**：模板开头会问日期（或周次 / 月份 / 季度 / 年份），回车即今天/本周/本月；补录历史日记时不再问心情、天气、地点。所有周期链接和文件名都从你填的那个日期派生，不会串到今天。
+
+链接输出分两类：**周/月/季/年记链接只在目标笔记已存在时才输出**，避免满屏断链；**Daily ↔ Health 互链无条件输出**——红链就是补录入口，点一下就能把当天那页建出来，所以看到红色属预期，不要去「修」。
 
 ## 依赖
 
@@ -27,7 +29,7 @@
 ## 安装
 
 1. 把 `Templater/` 整个目录复制到你的 vault 根目录（或合并进你已有的 `Templater/`）。
-2. 逐个打开模板，把落位脚本里的 `TARGET_DIR` 改成你自己的目录；如果你不用 `YY.MM.DD` 这类命名，把 `RENAME_TO` 一起改。
+2. 逐个打开模板，把落位脚本里的 `TARGET_DIR` 改成你自己的目录；如果你不用 `YYYY-MM-DD` 这类命名，把 `RENAME_TO` 一起改。
 3. 在 Templater 设置里配置文件夹模板：
    - `Calendar/Journals/Daily` → `Templater/Daily.md`
    - `Calendar/Health` → `Templater/Health.md`

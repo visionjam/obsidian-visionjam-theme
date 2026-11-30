@@ -1,42 +1,50 @@
 <%*
 // ===== 季度锚定:默认本季度,可补写过去/任意季度(回车=本季度) =====
 let an = moment();   // 锚定时刻:决定季内月记链接与最终文件名
-const rawQ = await tp.system.prompt("季度(YY.Qn,回车=本季度)", an.format("YY") + ".Q" + an.quarter());
-const reQ = rawQ && rawQ.match(/^(\d{2})\.Q([1-4])$/);
+const rawQ = await tp.system.prompt("季度(YYYY-Qn,回车=本季度)", an.format("YYYY") + "-Q" + an.quarter());
+const reQ = rawQ && rawQ.match(/^(\d{4})-Q([1-4])$/);
 if (reQ) {
-  const yy = 2000 + Number(reQ[1]);
+  const yy = Number(reQ[1]);
   const mm = (Number(reQ[2]) - 1) * 3 + 1;
   an = moment(`${yy}-${String(mm).padStart(2, "0")}-01`, "YYYY-MM-DD");
 } else if (rawQ) {
-  new tp.obsidian.Notice(`⚠️ 季度格式无效,已回退本季度 ${an.format("YY")}.Q${an.quarter()}`, 8000);
+  new tp.obsidian.Notice(`⚠️ 季度格式无效,已回退本季度 ${an.format("YYYY")}-Q${an.quarter()}`, 8000);
 }
 -%>
 ---
-创建日期: <% tp.file.creation_date("YYYY.MM.DD HH:mm") %>
+创建日期: <% tp.file.creation_date("YYYY-MM-DD HH:mm") %>
 季度: <% an.format("YYYY") %> Q<% an.quarter() %>
+季度起始: <% an.clone().startOf("quarter").format("YYYY-MM-DD") %>
 aliases:
 tags:
   - Quarterly
 ---
-最后修改时间：`= dateformat(this.file.mtime, "yyyy.MM.dd HH:mm:ss")`
-本年对应年记：[[Calendar/Journals/Yearly/<% an.format("YY") %>|📅 本年年记]]
+最后修改时间：`= dateformat(this.file.mtime, "yyyy-MM-dd HH:mm:ss")`
+<%*
+const _yPath = `Calendar/Journals/Yearly/${an.format("YYYY")}.md`;
+if (tp.app.vault.getAbstractFileByPath(_yPath)) tR += `本年对应年记：[📅 本年年记](../Yearly/${an.format("YYYY")}.md)\n`;
+-%>
 
 <%*
 // 本季度三个月份(用于下方月记链接)
 const q = an.quarter();
-const yy = an.format("YY");
+const yy = an.format("YYYY");
 const startMonth = (q - 1) * 3 + 1;
-const q1 = yy + "." + String(startMonth).padStart(2, "0");
-const q2 = yy + "." + String(startMonth + 1).padStart(2, "0");
-const q3 = yy + "." + String(startMonth + 2).padStart(2, "0");
+const q1 = yy + "-" + String(startMonth).padStart(2, "0");
+const q2 = yy + "-" + String(startMonth + 1).padStart(2, "0");
+const q3 = yy + "-" + String(startMonth + 2).padStart(2, "0");
 %>
 
 ---
 # 本季度月记
 
-- [[Calendar/Journals/Monthly/<% q1 %>|📅 <% startMonth %> 月月记]]
-- [[Calendar/Journals/Monthly/<% q2 %>|📅 <% startMonth + 1 %> 月月记]]
-- [[Calendar/Journals/Monthly/<% q3 %>|📅 <% startMonth + 2 %> 月月记]]
+<%*
+const _hasM = p => !!tp.app.vault.getAbstractFileByPath(p);
+for (let i = 0; i < 3; i++) {
+  const _p = `Calendar/Journals/Monthly/${yy}-${String(startMonth + i).padStart(2, "0")}.md`;
+  if (_hasM(_p)) tR += `- [📅 ${startMonth + i} 月月记](../Monthly/${yy}-${String(startMonth + i).padStart(2, "0")}.md)\n`;
+}
+-%>
 
 ---
 # 任务结转
@@ -100,15 +108,15 @@ const q3 = yy + "." + String(startMonth + 2).padStart(2, "0");
 # 本季度创建的文件
 ```dataview
 TABLE file.ctime AS "创建时间"
-WHERE file.cday.year = date(now).year
-  AND floor((file.cday.month - 1) / 3) = floor((date(now).month - 1) / 3)
+WHERE file.cday.year = date(this.季度起始).year
+  AND floor((file.cday.month - 1) / 3) = floor((date(this.季度起始).month - 1) / 3)
 SORT file.cday DESC
 ```
 # 本季度修改的文件
 ```dataview
 TABLE file.mtime AS "🕐 修改时间"
-WHERE file.mday.year = date(now).year
-  AND floor((file.mday.month - 1) / 3) = floor((date(now).month - 1) / 3)
+WHERE file.mday.year = date(this.季度起始).year
+  AND floor((file.mday.month - 1) / 3) = floor((date(this.季度起始).month - 1) / 3)
 SORT file.mtime DESC
 ```
 
@@ -117,7 +125,7 @@ SORT file.mtime DESC
 // ⚠️ 本段在 11 个模板中各有一份完全相同的副本；改动必须 11 处同步（见 README/模板系统-设计 §3）
 // ⚠️ 坑：tp.file.path() 返回「系统绝对路径 + 扩展名」，与 vault 相对路径比较恒为不等 → 必须用 tp.file.path(true)
 const TARGET_DIR = "Calendar/Journals/Quarterly";   // ← 每个模板只改这一行
-const RENAME_TO  = an.format("YY") + ".Q" + an.quarter();   // ← 有日期命名规则的模板改这里（null = 沿用笔记标题）
+const RENAME_TO  = an.format("YYYY") + "-Q" + an.quarter();   // ← 有日期命名规则的模板改这里（null = 沿用笔记标题）
 
 const currentPath = tp.file.path(true);   // 当前文件在 vault 内的相对路径（含 .md）
 

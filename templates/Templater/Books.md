@@ -1,12 +1,18 @@
 ---
-创建日期: <% tp.file.creation_date("YYYY.MM.DD HH:mm") %>
+创建日期: <% tp.file.creation_date("YYYY-MM-DD HH:mm") %>
 aliases:
 tags:
   - Books
 ---
-最后修改时间：`= dateformat(this.file.mtime, "yyyy.MM.dd HH:mm:ss")`
-本月对应月记：[[Calendar/Journals/Monthly/<% tp.date.now("YY") %>.<% tp.date.now("MM") %>|📅 本月月记]]
-本周对应周记：[[Calendar/Journals/Weekly/<% tp.date.now("YY") %>.W<% tp.date.now("WW") %>|📅 本周周记]]
+最后修改时间：`= dateformat(this.file.mtime, "yyyy-MM-dd HH:mm:ss")`
+<%*
+const _now = moment();
+const _mPath = `Calendar/Journals/Monthly/${_now.format("YYYY")}-${_now.format("MM")}.md`;
+const _wPath = `Calendar/Journals/Weekly/${_now.format("GGGG")}-W${_now.format("WW")}.md`;
+const _has = p => !!tp.app.vault.getAbstractFileByPath(p);
+if (_has(_mPath)) tR += `本月对应月记：[📅 本月月记](../Journals/Monthly/${_now.format("YYYY")}-${_now.format("MM")}.md)\n`;
+if (_has(_wPath)) tR += `本周对应周记：[📅 本周周记](../Journals/Weekly/${_now.format("GGGG")}-W${_now.format("WW")}.md)\n`;
+-%>
 
 ---
 # 笔记主体：

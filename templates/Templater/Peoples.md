@@ -1,11 +1,11 @@
 ---
-创建日期: <% tp.file.creation_date("YYYY.MM.DD HH:mm") %>
+创建日期: <% tp.file.creation_date("YYYY-MM-DD HH:mm") %>
 aliases:
 生日:
 tags:
   - Peoples
 ---
-最后修改时间：`= dateformat(this.file.mtime, "yyyy.MM.dd HH:mm:ss")`
+最后修改时间：`= dateformat(this.file.mtime, "yyyy-MM-dd HH:mm:ss")`
 
 ---
 # 笔记主体：

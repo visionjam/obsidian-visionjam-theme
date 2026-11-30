@@ -13,7 +13,7 @@ if (dateMatch) {
   new tp.obsidian.Notice("⚠️ 日期格式无效，已回退今天 " + todayISO, 8000);
 }
 
-// 锚定日期：后面所有链接、文件名、每日一句都从它派生
+// 锚定日期：后面所有链接、文件名都从它派生
 const anchor = moment(dateISO, "YYYY-MM-DD");
 const isToday = (dateISO === todayISO);
 
@@ -26,100 +26,47 @@ if (isToday) {
 }
 -%>
 ---
-创建日期: <% tp.file.creation_date("YYYY.MM.DD HH:mm") %>
+创建日期: <% tp.file.creation_date("YYYY-MM-DD HH:mm") %>
 心情: <% mood %>
 天气: <% weather %>
 地点: <% place %>
 tags:
   - Daily
 ---
-最后修改时间：`= dateformat(this.file.mtime, "yyyy.MM.dd HH:mm:ss")`
-本月对应月记：[[Calendar/Journals/Monthly/<% anchor.format("YY") %>.<% anchor.format("MM") %>|📅 本月月记]]
-本周对应周记：[[Calendar/Journals/Weekly/<% anchor.format("GG") %>.W<% anchor.format("WW") %>|📅 本周周记]]
-当日健康记录：[[Calendar/Health/<% anchor.format("YY") %>.<% anchor.format("MM") %>.<% anchor.format("DD") %>|🥗 今日健康数据]]
+最后修改时间：`= dateformat(this.file.mtime, "yyyy-MM-dd HH:mm:ss")`
+<%*
+// 周期链接（月/周）：目标存在才输出，避免制造断链
+// 健康链接例外：不管健康页在不在都输出——红链就是补录入口，点一下就能建
+const _day = anchor.format("YYYY-MM-DD");
+const _mPath = `Calendar/Journals/Monthly/${anchor.format("YYYY")}-${anchor.format("MM")}.md`;
+const _wPath = `Calendar/Journals/Weekly/${anchor.format("GGGG")}-W${anchor.format("WW")}.md`;
+const _has = p => !!tp.app.vault.getAbstractFileByPath(p);
+if (_has(_mPath)) tR += `本月对应月记：[📅 本月月记](../Monthly/${anchor.format("YYYY")}-${anchor.format("MM")}.md)\n`;
+if (_has(_wPath)) tR += `本周对应周记：[📅 本周周记](../Weekly/${anchor.format("GGGG")}-W${anchor.format("WW")}.md)\n`;
+tR += `当日健康记录：[🥗 健康数据 ${_day}](../../Health/${_day}.md)\n`;
+-%>
 
 ---
 # 📅 日期信息
-**今日**: <% anchor.format("YYYY.MM.DD") %>
+**今日**: <% anchor.format("YYYY-MM-DD") %>
 **周几**: <% anchor.format("dddd") %>
 
 # 🎯 今日目标
 
 
 # 📝 记录与反思
-## 1. 重要事件
+## 重要事件/学习收获/感恩时刻/改进思考
 
 
-## 2. 学习收获
-- 
-
-## 3. 感恩时刻
-- 
-
-## 4. 改进思考
-- 
 
 # 🔗 相关笔记
 
-
----
-<%*
-// ===== 每日一句：本地名言库，不联网 =====
-// 想加句子就在下面数组里追加一行 { text: "……", author: "……" }；同一天固定同一句
-const DAILY_QUOTES = [
-  { text: "认识你自己。", author: "德尔斐神庙箴言" },
-  { text: "未经省察的人生不值得过。", author: "苏格拉底" },
-  { text: "我思故我在。", author: "笛卡尔" },
-  { text: "人是万物的尺度。", author: "普罗泰戈拉" },
-  { text: "上善若水，水善利万物而不争。", author: "老子" },
-  { text: "知人者智，自知者明。", author: "老子" },
-  { text: "千里之行，始于足下。", author: "老子" },
-  { text: "君子求诸己，小人求诸人。", author: "孔子" },
-  { text: "学而不思则罔，思而不学则殆。", author: "孔子" },
-  { text: "知之者不如好之者，好之者不如乐之者。", author: "孔子" },
-  { text: "己所不欲，勿施于人。", author: "孔子" },
-  { text: "君子和而不同，小人同而不和。", author: "孔子" },
-  { text: "吾生也有涯，而知也无涯。", author: "庄子" },
-  { text: "不积跬步，无以至千里；不积小流，无以成江海。", author: "荀子" },
-  { text: "锲而不舍，金石可镂。", author: "荀子" },
-  { text: "天行健，君子以自强不息。", author: "《周易》" },
-  { text: "路漫漫其修远兮，吾将上下而求索。", author: "屈原" },
-  { text: "采菊东篱下，悠然见南山。", author: "陶渊明" },
-  { text: "长风破浪会有时，直挂云帆济沧海。", author: "李白" },
-  { text: "会当凌绝顶，一览众山小。", author: "杜甫" },
-  { text: "山重水复疑无路，柳暗花明又一村。", author: "陆游" },
-  { text: "纸上得来终觉浅，绝知此事要躬行。", author: "陆游" },
-  { text: "博观而约取，厚积而薄发。", author: "苏轼" },
-  { text: "人生如逆旅，我亦是行人。", author: "苏轼" },
-  { text: "问渠那得清如许？为有源头活水来。", author: "朱熹" },
-  { text: "穷则独善其身，达则兼济天下。", author: "孟子" },
-  { text: "生于忧患，死于安乐。", author: "孟子" },
-  { text: "静以修身，俭以养德。", author: "诸葛亮" },
-  { text: "非淡泊无以明志，非宁静无以致远。", author: "诸葛亮" },
-  { text: "海纳百川，有容乃大。", author: "林则徐" },
-  { text: "世上无难事，只怕有心人。", author: "中国谚语" },
-  { text: "Knowing yourself is the beginning of all wisdom.", author: "Aristotle" },
-  { text: "The unexamined life is not worth living.", author: "Socrates" },
-  { text: "Simplicity is the ultimate sophistication.", author: "Leonardo da Vinci" },
-  { text: "Well begun is half done.", author: "Aristotle" },
-  { text: "The only thing we have to fear is fear itself.", author: "Franklin D. Roosevelt" },
-  { text: "It always seems impossible until it is done.", author: "Nelson Mandela" },
-  { text: "Imagination is more important than knowledge.", author: "Albert Einstein" },
-  { text: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.", author: "Will Durant" },
-  { text: "Waste no more time arguing about what a good man should be. Be one.", author: "Marcus Aurelius" },
-  { text: "The best way out is always through.", author: "Robert Frost" }
-];
-
-// 用「年份 × 372 + 当年第几天」做种子，保证同一天固定、跨年轮换
-const quoteOfDay = DAILY_QUOTES[(anchor.year() * 372 + anchor.dayOfYear()) % DAILY_QUOTES.length];
-tR += "> [!quote] " + quoteOfDay.text + "\n> — " + quoteOfDay.author;
-%>
 <%*
 // ===== 落位：把新笔记移到目标目录，并按规则改名 =====
 // ⚠️ 本段在 11 个模板中各有一份完全相同的副本；改动必须 11 处同步（见 README/模板系统-设计 §3）
 // ⚠️ 坑：tp.file.path() 返回「系统绝对路径 + 扩展名」，与 vault 相对路径比较恒为不等 → 必须用 tp.file.path(true)
 const TARGET_DIR = "Calendar/Journals/Daily";   // ← 每个模板只改这一行
-const RENAME_TO  = anchor.format("YY.MM.DD");   // ← 有日期命名规则的模板改这里（null = 沿用笔记标题）
+const RENAME_TO  = anchor.format("YYYY-MM-DD");   // ← 有日期命名规则的模板改这里（null = 沿用笔记标题）
 
 const currentPath = tp.file.path(true);   // 当前文件在 vault 内的相对路径（含 .md）
 
