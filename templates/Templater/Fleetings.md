@@ -8,10 +8,10 @@ tags:
 <%*
 const _now = moment();
 const _mPath = `Calendar/Journals/Monthly/${_now.format("YYYY")}-${_now.format("MM")}.md`;
-const _wPath = `Calendar/Journals/Weekly/${_now.format("GGGG")}-W${_now.format("WW")}.md`;
+const _wPath = `Calendar/Journals/Weekly/${_now.format("GGGG")}/${_now.format("GGGG")}-W${_now.format("WW")}.md`;
 const _has = p => !!tp.app.vault.getAbstractFileByPath(p);
-if (_has(_mPath)) tR += `本月对应月记：[📅 本月月记](../Journals/Monthly/${_now.format("YYYY")}-${_now.format("MM")}.md)\n`;
-if (_has(_wPath)) tR += `本周对应周记：[📅 本周周记](../Journals/Weekly/${_now.format("GGGG")}-W${_now.format("WW")}.md)\n`;
+if (_has(_mPath)) tR += `本月对应月记：[📅 本月月记](Calendar/Journals/Monthly/${_now.format("YYYY")}-${_now.format("MM")}.md)\n`;
+if (_has(_wPath)) tR += `本周对应周记：[📅 本周周记](Calendar/Journals/Weekly/${_now.format("GGGG")}/${_now.format("GGGG")}-W${_now.format("WW")}.md)\n`;
 -%>
 
 ---

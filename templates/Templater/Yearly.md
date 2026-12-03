@@ -26,7 +26,7 @@ tags:
 const _hasQ = p => !!tp.app.vault.getAbstractFileByPath(p);
 for (let q = 1; q <= 4; q++) {
   const _p = `Calendar/Journals/Quarterly/${an.format("YYYY")}-Q${q}.md`;
-  if (_hasQ(_p)) tR += `- [📅 Q${q} 季度记](../Quarterly/${an.format("YYYY")}-Q${q}.md)\n`;
+  if (_hasQ(_p)) tR += `- [📅 Q${q} 季度记](Calendar/Journals/Quarterly/${an.format("YYYY")}-Q${q}.md)\n`;
 }
 -%>
 

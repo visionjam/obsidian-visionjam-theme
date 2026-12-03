@@ -22,7 +22,7 @@ tags:
 最后修改时间：`= dateformat(this.file.mtime, "yyyy-MM-dd HH:mm:ss")`
 <%*
 const _yPath = `Calendar/Journals/Yearly/${an.format("YYYY")}.md`;
-if (tp.app.vault.getAbstractFileByPath(_yPath)) tR += `本年对应年记：[📅 本年年记](../Yearly/${an.format("YYYY")}.md)\n`;
+if (tp.app.vault.getAbstractFileByPath(_yPath)) tR += `本年对应年记：[📅 本年年记](Calendar/Journals/Yearly/${an.format("YYYY")}.md)\n`;
 -%>
 
 <%*
@@ -42,7 +42,7 @@ const q3 = yy + "-" + String(startMonth + 2).padStart(2, "0");
 const _hasM = p => !!tp.app.vault.getAbstractFileByPath(p);
 for (let i = 0; i < 3; i++) {
   const _p = `Calendar/Journals/Monthly/${yy}-${String(startMonth + i).padStart(2, "0")}.md`;
-  if (_hasM(_p)) tR += `- [📅 ${startMonth + i} 月月记](../Monthly/${yy}-${String(startMonth + i).padStart(2, "0")}.md)\n`;
+  if (_hasM(_p)) tR += `- [📅 ${startMonth + i} 月月记](Calendar/Journals/Monthly/${yy}-${String(startMonth + i).padStart(2, "0")}.md)\n`;
 }
 -%>
 

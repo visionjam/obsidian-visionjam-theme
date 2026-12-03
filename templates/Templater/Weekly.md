@@ -18,7 +18,7 @@ tags:
 最后修改时间：`= dateformat(this.file.mtime, "yyyy-MM-dd HH:mm:ss")`
 <%*
 const _mPath = `Calendar/Journals/Monthly/${an.clone().startOf("isoWeek").format("YYYY")}-${an.clone().startOf("isoWeek").format("MM")}.md`;
-if (tp.app.vault.getAbstractFileByPath(_mPath)) tR += `本月对应月记：[📅 本月月记](../Monthly/${an.clone().startOf("isoWeek").format("YYYY")}-${an.clone().startOf("isoWeek").format("MM")}.md)\n`;
+if (tp.app.vault.getAbstractFileByPath(_mPath)) tR += `本月对应月记：[📅 本月月记](Calendar/Journals/Monthly/${an.clone().startOf("isoWeek").format("YYYY")}-${an.clone().startOf("isoWeek").format("MM")}.md)\n`;
 -%>
 
 ---
@@ -30,7 +30,7 @@ const mon = an.clone().startOf("isoWeek");
 const dayNames = ["一", "二", "三", "四", "五", "六", "日"];
 for (let i = 0; i < 7; i++) {
   const d = mon.clone().add(i, "day");
-  tR += `- [📅 ${d.format("YYYY-MM-DD")} 周${dayNames[i]}](../Daily/${d.format("YYYY-MM-DD")}.md)\n`;
+  tR += `- [📅 ${d.format("YYYY-MM-DD")} 周${dayNames[i]}](Calendar/Journals/Daily/${d.format("YYYY")}/${d.format("MM")}/${d.format("YYYY-MM-DD")}.md)\n`;
 }
 %>
 ---
@@ -90,7 +90,7 @@ const rec = dv.pages('"Calendar/Health"')
   .where(p => { const k = String(p["日期"]).slice(0, 10); return p["热量"] && k >= f(mon) && k <= f(sun); });
 const n = rec.length;
 if (n === 0) {
-  dv.paragraph("本周暂无健康数据。录入见 [🎯 目标](../../Health/Config.md) 页说明。");
+  dv.paragraph("本周暂无健康数据。录入见 [🎯 目标](Calendar/Health/Config.md) 页说明。");
 } else {
   let kcalSum = 0;
   rec.forEach(p => { kcalSum += Number(p["热量"]); });
@@ -105,7 +105,7 @@ if (n === 0) {
     `**平均摄入**: ${kcalAvg} kcal(目标 ${kcalT},±10% 内 ${kcalHit}/${n} 天)` +
     ` ｜ **平均体重**: ${wAvg} kg` +
     ` ｜ **蛋白质达标**: ${protHit}/${n} 天` +
-    ` ｜ 📊 详见 [Bases/Health](../../Bases/Health.md)`
+    ` ｜ 📊 详见 [Bases/Health](Bases/Health.md)`
   );
 }
 ```
@@ -150,7 +150,7 @@ SORT file.mday DESC
 // ===== 落位：把新笔记移到目标目录，并按规则改名 =====
 // ⚠️ 本段在 11 个模板中各有一份完全相同的副本；改动必须 11 处同步（见 README/模板系统-设计 §3）
 // ⚠️ 坑：tp.file.path() 返回「系统绝对路径 + 扩展名」，与 vault 相对路径比较恒为不等 → 必须用 tp.file.path(true)
-const TARGET_DIR = "Calendar/Journals/Weekly";   // ← 每个模板只改这一行
+const TARGET_DIR = `Calendar/Journals/Weekly/${an.format("GGGG")}`;   // ← 每个模板只改这一行
 const RENAME_TO  = an.format("GGGG") + "-W" + an.format("WW");   // ← 有日期命名规则的模板改这里（null = 沿用笔记标题）
 
 const currentPath = tp.file.path(true);   // 当前文件在 vault 内的相对路径（含 .md）

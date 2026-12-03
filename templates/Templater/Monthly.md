@@ -19,7 +19,7 @@ tags:
 最后修改时间：`= dateformat(this.file.mtime, "yyyy-MM-dd HH:mm:ss")`
 <%*
 const _yPath = `Calendar/Journals/Yearly/${an.format("YYYY")}.md`;
-if (tp.app.vault.getAbstractFileByPath(_yPath)) tR += `本年对应年记：[📅 本年年记](../Yearly/${an.format("YYYY")}.md)\n`;
+if (tp.app.vault.getAbstractFileByPath(_yPath)) tR += `本年对应年记：[📅 本年年记](Calendar/Journals/Yearly/${an.format("YYYY")}.md)\n`;
 -%>
 
 ---
@@ -34,7 +34,7 @@ while (cur.isSameOrBefore(monthEnd)) {
   const gg = cur.format("GGGG");
   const ww = cur.format("WW");
   const range = `${cur.format("YYYY-MM-DD")} – ${cur.clone().add(6, "day").format("YYYY-MM-DD")}`;
-  tR += `- [📅 ${range} W${ww}](../Weekly/${gg}-W${ww}.md)\n`;
+  tR += `- [📅 ${range} W${ww}](Calendar/Journals/Weekly/${gg}/${gg}-W${ww}.md)\n`;
   cur.add(7, "day");
 }
 %>
@@ -100,7 +100,7 @@ const rec = dv.pages('"Calendar/Health"')
   .sort(p => String(p["日期"]), "asc");
 const n = rec.length;
 if (n === 0) {
-  dv.paragraph("本月暂无健康数据。录入见 [🎯 目标](../../Health/Config.md) 页说明。");
+  dv.paragraph("本月暂无健康数据。录入见 [🎯 目标](Calendar/Health/Config.md) 页说明。");
 } else {
   let kcalSum = 0;
   rec.forEach(p => { kcalSum += Number(p["热量"]); });
@@ -117,7 +117,7 @@ if (n === 0) {
     ` ｜ **平均体重**: ${wAvg} kg` +
     (wDelta !== "—" ? `(月内净变 ${wDelta} kg)` : "") +
     ` ｜ **蛋白质达标**: ${protHit}/${n} 天` +
-    ` ｜ 📊 详见 [Bases/Health](../../Bases/Health.md)`
+    ` ｜ 📊 详见 [Bases/Health](Bases/Health.md)`
   );
 }
 ```

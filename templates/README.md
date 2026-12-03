@@ -4,21 +4,23 @@
 
 | 模板 | 落到 | 命名 |
 | --- | --- | --- |
-| `Daily.md` | `Calendar/Journals/Daily/` | `YYYY-MM-DD` |
-| `Weekly.md` | `Calendar/Journals/Weekly/` | `GGGG-Www`（如 `2026-W48`） |
+| `Daily.md` | `Calendar/Journals/Daily/YYYY/MM/` | `YYYY-MM-DD` |
+| `Weekly.md` | `Calendar/Journals/Weekly/YYYY/` | `GGGG-Www`（如 `2026-W48`） |
 | `Monthly.md` | `Calendar/Journals/Monthly/` | `YYYY-MM` |
 | `Quarterly.md` | `Calendar/Journals/Quarterly/` | `YYYY-Qn` |
 | `Yearly.md` | `Calendar/Journals/Yearly/` | `YYYY` |
-| `Health.md` | `Calendar/Health/` | `YYYY-MM-DD` |
+| `Health.md` | `Calendar/Health/YYYY/MM/` | `YYYY-MM-DD` |
 | `Blogs.md` | `Calendar/Blogs/` | 标题 |
 | `Fleetings.md` | `Calendar/Fleetings/` | 标题 |
 | `Peoples.md` | `Peoples/` | 标题 |
 | `Books.md` | `Calendar/Books/` | 标题 |
 | `Videos.md` | `Calendar/Videos/` | 标题 |
 
+2026-12 起日记、周记、健康数据页按**年/月分层**（`Daily/YYYY/MM/`、`Weekly/YYYY/`、`Health/YYYY/MM/`）；`TARGET_DIR` 因此是**模板字符串**（如 `` `Calendar/Journals/Daily/${anchor.format("YYYY")}/${anchor.format("MM")}` ``），由你填的锚定日期派生，`tp.file.move()` 会自动建父目录，不用手动改。Templater 的文件夹模板按「子目录继承」触发，映射仍指向 `Calendar/Journals/Daily`、`Calendar/Health` 这两个父目录即可。
+
 `Daily` / `Weekly` / `Monthly` / `Quarterly` / `Yearly` / `Health` 都支持**补录**：模板开头会问日期（或周次 / 月份 / 季度 / 年份），回车即今天/本周/本月；补录历史日记时不再问心情、天气、地点。所有周期链接和文件名都从你填的那个日期派生，不会串到今天。
 
-链接输出分两类：**周/月/季/年记链接只在目标笔记已存在时才输出**，避免满屏断链；**Daily ↔ Health 互链无条件输出**——红链就是补录入口，点一下就能把当天那页建出来，所以看到红色属预期，不要去「修」。
+链接输出分两类：**周/月/季/年记链接只在目标笔记已存在时才输出**，避免满屏断链；**Daily ↔ Health 互链无条件输出**——红链就是补录入口，点一下就能把当天那页建出来，所以看到红色属预期，不要去「修」。链接一律写**库内绝对路径**（如 `Calendar/Health/2026/12/2026-12-03.md`，不带前导 `/`，即 Obsidian 的「Absolute path in vault」写法），换设备、改目录后不会因为相对层级变化而失效。
 
 ## 依赖
 
@@ -29,7 +31,7 @@
 ## 安装
 
 1. 把 `Templater/` 整个目录复制到你的 vault 根目录（或合并进你已有的 `Templater/`）。
-2. 逐个打开模板，把落位脚本里的 `TARGET_DIR` 改成你自己的目录；如果你不用 `YYYY-MM-DD` 这类命名，把 `RENAME_TO` 一起改。
+2. 逐个打开模板，把落位脚本里的 `TARGET_DIR` **前缀**改成你自己的目录（它是由锚定日期派生的模板字符串，如 `` `Calendar/Health/${iso.slice(0, 4)}/${iso.slice(5, 7)}` ``）；如果你不用 `YYYY-MM-DD` 这类命名，把 `RENAME_TO` 一起改。
 3. 在 Templater 设置里配置文件夹模板：
    - `Calendar/Journals/Daily` → `Templater/Daily.md`
    - `Calendar/Health` → `Templater/Health.md`

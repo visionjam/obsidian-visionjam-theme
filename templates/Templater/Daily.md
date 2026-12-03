@@ -39,11 +39,11 @@ tags:
 // 健康链接例外：不管健康页在不在都输出——红链就是补录入口，点一下就能建
 const _day = anchor.format("YYYY-MM-DD");
 const _mPath = `Calendar/Journals/Monthly/${anchor.format("YYYY")}-${anchor.format("MM")}.md`;
-const _wPath = `Calendar/Journals/Weekly/${anchor.format("GGGG")}-W${anchor.format("WW")}.md`;
+const _wPath = `Calendar/Journals/Weekly/${anchor.format("GGGG")}/${anchor.format("GGGG")}-W${anchor.format("WW")}.md`;
 const _has = p => !!tp.app.vault.getAbstractFileByPath(p);
-if (_has(_mPath)) tR += `本月对应月记：[📅 本月月记](../Monthly/${anchor.format("YYYY")}-${anchor.format("MM")}.md)\n`;
-if (_has(_wPath)) tR += `本周对应周记：[📅 本周周记](../Weekly/${anchor.format("GGGG")}-W${anchor.format("WW")}.md)\n`;
-tR += `当日健康记录：[🥗 健康数据 ${_day}](../../Health/${_day}.md)\n`;
+if (_has(_mPath)) tR += `本月对应月记：[📅 本月月记](Calendar/Journals/Monthly/${anchor.format("YYYY")}-${anchor.format("MM")}.md)\n`;
+if (_has(_wPath)) tR += `本周对应周记：[📅 本周周记](Calendar/Journals/Weekly/${anchor.format("GGGG")}/${anchor.format("GGGG")}-W${anchor.format("WW")}.md)\n`;
+tR += `当日健康记录：[🥗 健康数据 ${_day}](Calendar/Health/${anchor.format("YYYY")}/${anchor.format("MM")}/${_day}.md)\n`;
 -%>
 
 ---
@@ -54,8 +54,10 @@ tR += `当日健康记录：[🥗 健康数据 ${_day}](../../Health/${_day}.md)
 # 🎯 今日目标
 
 
+
 # 📝 记录与反思
 ## 重要事件/学习收获/感恩时刻/改进思考
+
 
 
 
@@ -65,7 +67,7 @@ tR += `当日健康记录：[🥗 健康数据 ${_day}](../../Health/${_day}.md)
 // ===== 落位：把新笔记移到目标目录，并按规则改名 =====
 // ⚠️ 本段在 11 个模板中各有一份完全相同的副本；改动必须 11 处同步（见 README/模板系统-设计 §3）
 // ⚠️ 坑：tp.file.path() 返回「系统绝对路径 + 扩展名」，与 vault 相对路径比较恒为不等 → 必须用 tp.file.path(true)
-const TARGET_DIR = "Calendar/Journals/Daily";   // ← 每个模板只改这一行
+const TARGET_DIR = `Calendar/Journals/Daily/${anchor.format("YYYY")}/${anchor.format("MM")}`;   // ← 每个模板只改这一行
 const RENAME_TO  = anchor.format("YYYY-MM-DD");   // ← 有日期命名规则的模板改这里（null = 沿用笔记标题）
 
 const currentPath = tp.file.path(true);   // 当前文件在 vault 内的相对路径（含 .md）

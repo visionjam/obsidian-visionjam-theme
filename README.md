@@ -83,7 +83,7 @@ cssclasses:
 
 1. 安装 Templater 和 Dataview；
 2. 把 `templates/Templater/` 复制到 vault 根目录；
-3. 把每个模板里的 `TARGET_DIR` 改成你的目录；
+3. 把每个模板里的 `TARGET_DIR` 前缀改成你的目录（它是由锚定日期派生的模板字符串，会自动建 `YYYY/MM` 子目录）；
 4. 在 Templater 设置里配置文件夹模板，并在每台设备上打开 “Trigger Templater on new file creation”。
 
 ## 自定义

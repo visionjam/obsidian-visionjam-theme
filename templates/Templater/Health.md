@@ -26,7 +26,7 @@ tags: [Health/Data]
 <%*
 // 当日日记：不管日记在不在都输出——红链就是补录入口，点一下就能建
 // 放在正文开头，与 Daily 模板头部的「当日健康记录」一一对应（格式统一：emoji + 名词 + 日期）
-tR += `当日日记：[📅 日记 ${fileDate}](../Journals/Daily/${fileDate}.md)\n`;
+tR += `当日日记：[📅 日记 ${fileDate}](Calendar/Journals/Daily/${iso.slice(0, 4)}/${iso.slice(5, 7)}/${fileDate}.md)\n`;
 -%>
 
 # 🥗 健康数据 <% displayDate %>
@@ -57,7 +57,7 @@ tR += `当日日记：[📅 日记 ${fileDate}](../Journals/Daily/${fileDate}.md
 // ===== 落位：把新笔记移到目标目录，并按规则改名 =====
 // ⚠️ 本段在 11 个模板中各有一份完全相同的副本；改动必须 11 处同步（见 README/模板系统-设计 §3）
 // ⚠️ 坑：tp.file.path() 返回「系统绝对路径 + 扩展名」，与 vault 相对路径比较恒为不等 → 必须用 tp.file.path(true)
-const TARGET_DIR = "Calendar/Health";   // ← 每个模板只改这一行
+const TARGET_DIR = `Calendar/Health/${iso.slice(0, 4)}/${iso.slice(5, 7)}`;   // ← 每个模板只改这一行
 const RENAME_TO  = fileDate;   // ← 有日期命名规则的模板改这里（null = 沿用笔记标题）
 
 const currentPath = tp.file.path(true);   // 当前文件在 vault 内的相对路径（含 .md）
